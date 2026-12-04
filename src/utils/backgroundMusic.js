@@ -1,0 +1,379 @@
+/**
+ * backgroundMusic.js
+ * Single global background music manager for PIKO.
+ *
+ * - Prefers a single React-managed DOM <audio id="piko-global-bgm-audio"> element
+ *   mounted once in App.js so React StrictMode, HMR/Fast Refresh, or repeated
+ *   sound toggles can NEVER leave orphaned or overlapping audio tracks playing.
+ * - Falls back to a single window-stored HTMLAudioElement when used standalone (e.g. unit tests).
+ * - Loops smoothly and preserves playback position across navigation, sound toggle,
+ *   and introduction video pauses.
+ * - Never auto-resumes when the user has manually muted sound.
+ */
+
+export const BGM_SRC = '/sounds/piko-bgm.mp3';
+export const BGM_ELEMENT_ID = 'piko-global-bgm-audio';
+// Easily adjustable moderate background music volume (0.0 to 1.0)
+export const DEFAULT_BGM_VOLUME = 0.18;
+
+const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
+const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';
+const USER_INTERACTION_EVENTS = ['pointerdown', 'click', 'keydown', 'touchstart'];
+
+function stopStrayAudio(audioEl) {
+  if (!audioEl) return;
+  try {
+    audioEl.muted = true;
+    audioEl.pause();
+  } catch (err) {
+    // Ignore cleanup errors
+  }
+}
+
+class BackgroundMusicManager {
+  constructor() {
+    this.audio = null;
+    this.isSoundEnabled = true;
+    this.introVideoPauseCount = 0;
+    this.volume = DEFAULT_BGM_VOLUME;
+    this.unlockListenersAttached = false;
+    this.playRequestId = 0;
+    this.handleFirstUserInteraction = this.handleFirstUserInteraction.bind(this);
+  }
+
+  getDomAudioElement() {
+    if (typeof document === 'undefined') return null;
+    return document.getElementById(BGM_ELEMENT_ID);
+  }
+
+  getExistingWindowAudio() {
+    if (typeof window === 'undefined') return null;
+    return window[WINDOW_AUDIO_KEY] || null;
+  }
+
+  /**
+   * Bind the manager to the single <audio> element rendered in App.js.
+   * Stops any previously created window audio element to guarantee zero overlap.
+   */
+  attachAudioElement(audioEl) {
+    if (!audioEl) return;
+
+    const prevWindowAudio = this.getExistingWindowAudio();
+    if (prevWindowAudio && prevWindowAudio !== audioEl) {
+      const savedTime = Number(prevWindowAudio.currentTime) || 0;
+      stopStrayAudio(prevWindowAudio);
+      if (savedTime > 0 && audioEl.currentTime === 0) {
+        try {
+          audioEl.currentTime = savedTime;
+        } catch (err) {
+          // Ignore seek errors before metadata loads
+        }
+      }
+    }
+
+    if (this.audio && this.audio !== audioEl) {
+      stopStrayAudio(this.audio);
+    }
+
+    this.audio = audioEl;
+    audioEl.loop = true;
+    audioEl.volume = this.volume;
+    audioEl.muted = !this.isSoundEnabled;
+
+    if (typeof window !== 'undefined') {
+      window[WINDOW_AUDIO_KEY] = audioEl;
+    }
+
+    if (this.shouldBePlaying()) {
+      this.tryPlay();
+    } else {
+      this.detachUnlockListeners();
+      this.pausePreservingPosition();
+    }
+  }
+
+  detachAudioElement(audioEl) {
+    if (!audioEl) return;
+    stopStrayAudio(audioEl);
+    this.detachUnlockListeners();
+    if (this.audio === audioEl) {
+      this.audio = null;
+    }
+    if (typeof window !== 'undefined' && window[WINDOW_AUDIO_KEY] === audioEl) {
+      delete window[WINDOW_AUDIO_KEY];
+    }
+  }
+
+  ensureAudio() {
+    const domAudio = this.getDomAudioElement();
+    if (domAudio) {
+      if (this.audio !== domAudio) {
+        this.attachAudioElement(domAudio);
+      }
+      return this.audio;
+    }
+
+    if (this.audio) return this.audio;
+
+    const existing = this.getExistingWindowAudio();
+    if (existing) {
+      this.audio = existing;
+      this.audio.loop = true;
+      this.audio.volume = this.volume;
+      return this.audio;
+    }
+
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+      return null;
+    }
+
+    try {
+      const audio = new Audio(BGM_SRC);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = this.volume;
+      audio.muted = !this.isSoundEnabled;
+      audio.addEventListener('error', () => {
+        // Handle media loading errors gracefully without throwing
+      });
+      this.audio = audio;
+      window[WINDOW_AUDIO_KEY] = audio;
+      return this.audio;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  shouldBePlaying() {
+    return this.isSoundEnabled && this.introVideoPauseCount === 0;
+  }
+
+  attachUnlockListeners() {
+    if (this.unlockListenersAttached || typeof window === 'undefined') return;
+    this.unlockListenersAttached = true;
+    USER_INTERACTION_EVENTS.forEach((evt) => {
+      window.addEventListener(evt, this.handleFirstUserInteraction, { passive: true });
+    });
+  }
+
+  detachUnlockListeners() {
+    if (!this.unlockListenersAttached || typeof window === 'undefined') return;
+    this.unlockListenersAttached = false;
+    USER_INTERACTION_EVENTS.forEach((evt) => {
+      window.removeEventListener(evt, this.handleFirstUserInteraction);
+    });
+  }
+
+  handleFirstUserInteraction(event) {
+    // Let the sound toggle button's own click handler control mute/unmute directly
+    const target = event && event.target;
+    if (target && typeof target.closest === 'function') {
+      if (target.closest('[data-piko-sound-toggle="true"]')) {
+        return;
+      }
+    }
+    if (!this.shouldBePlaying()) return;
+    this.tryPlay();
+  }
+
+  tryPlay() {
+    if (!this.shouldBePlaying()) {
+      this.pausePreservingPosition();
+      return;
+    }
+
+    const audio = this.ensureAudio();
+    if (!audio) return;
+
+    audio.loop = true;
+    audio.volume = this.volume;
+    audio.muted = false;
+
+    // Already playing — do nothing (prevents duplicate playback or unnecessary restarts)
+    if (!audio.paused) {
+      this.detachUnlockListeners();
+      return;
+    }
+
+    this.playRequestId += 1;
+    const requestId = this.playRequestId;
+
+    try {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(
+          () => {
+            // If user muted or an intro video started while play() was resolving, stop immediately
+            if (requestId !== this.playRequestId || !this.shouldBePlaying()) {
+              stopStrayAudio(audio);
+              return;
+            }
+            this.detachUnlockListeners();
+          },
+          () => {
+            // Browser blocked autoplay until user gesture — wait for next valid interaction
+            if (requestId === this.playRequestId && this.shouldBePlaying()) {
+              this.attachUnlockListeners();
+            }
+          }
+        );
+      } else {
+        this.detachUnlockListeners();
+      }
+    } catch (err) {
+      if (requestId === this.playRequestId && this.shouldBePlaying()) {
+        this.attachUnlockListeners();
+      }
+    }
+  }
+
+  pausePreservingPosition() {
+    // Invalidate any in-flight play() promise so it cannot start audio after pause
+    this.playRequestId += 1;
+
+    const candidates = new Set();
+    if (this.audio) candidates.add(this.audio);
+    const winAudio = this.getExistingWindowAudio();
+    if (winAudio) candidates.add(winAudio);
+    const domAudio = this.getDomAudioElement();
+    if (domAudio) candidates.add(domAudio);
+
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('audio[data-piko-bgm="true"]').forEach((el) => {
+        candidates.add(el);
+      });
+    }
+
+    candidates.forEach((audio) => {
+      try {
+        // Unconditionally pause WITHOUT resetting currentTime so playback position is preserved
+        audio.muted = !this.isSoundEnabled;
+        audio.pause();
+      } catch (err) {
+        // Ignore audio pause errors in restricted environments
+      }
+    });
+  }
+
+  /**
+   * Initialize the background music manager with the current sound setting.
+   */
+  init(soundEnabled = true) {
+    this.isSoundEnabled = Boolean(soundEnabled);
+    this.ensureAudio();
+    if (this.shouldBePlaying()) {
+      this.tryPlay();
+    } else {
+      this.detachUnlockListeners();
+      this.pausePreservingPosition();
+    }
+  }
+
+  /**
+   * Sync global sound toggle state (top-right sound button).
+   * - Disabled: pauses immediately, preserving currentTime.
+   * - Enabled: resumes from previous currentTime (unless an intro video is playing).
+   */
+  setSoundEnabled(enabled) {
+    const nextEnabled = Boolean(enabled);
+    this.isSoundEnabled = nextEnabled;
+
+    if (!nextEnabled) {
+      this.detachUnlockListeners();
+      this.pausePreservingPosition();
+      return;
+    }
+
+    if (this.shouldBePlaying()) {
+      this.tryPlay();
+    }
+  }
+
+  /**
+   * Pause background music while a Level 1 / Level 2 introduction video plays.
+   */
+  pauseForIntroVideo() {
+    this.introVideoPauseCount += 1;
+    this.detachUnlockListeners();
+    this.pausePreservingPosition();
+  }
+
+  /**
+   * Restore background music after an introduction video finishes, is skipped, or is exited.
+   * Respects manual mute state: never auto-resumes if sound is disabled.
+   */
+  resumeAfterIntroVideo() {
+    if (this.introVideoPauseCount > 0) {
+      this.introVideoPauseCount -= 1;
+    }
+    if (this.shouldBePlaying()) {
+      this.tryPlay();
+    }
+  }
+
+  setVolume(nextVolume) {
+    const clamped = Math.max(0, Math.min(1, Number(nextVolume)));
+    if (Number.isNaN(clamped)) return;
+    this.volume = clamped;
+    const audio = this.audio || this.getDomAudioElement() || this.getExistingWindowAudio();
+    if (audio) {
+      audio.volume = clamped;
+    }
+  }
+
+  getVolume() {
+    return this.volume;
+  }
+
+  getState() {
+    const audio = this.audio || this.getDomAudioElement() || this.getExistingWindowAudio();
+    return {
+      isSoundEnabled: this.isSoundEnabled,
+      isPausedForIntroVideo: this.introVideoPauseCount > 0,
+      currentTime: audio ? audio.currentTime : 0,
+      paused: audio ? audio.paused : true,
+      volume: this.volume,
+    };
+  }
+
+  /**
+   * Reset helper primarily for unit tests.
+   */
+  resetForTests() {
+    this.detachUnlockListeners();
+    this.pausePreservingPosition();
+    this.audio = null;
+    if (typeof window !== 'undefined') {
+      delete window[WINDOW_AUDIO_KEY];
+    }
+    this.isSoundEnabled = true;
+    this.introVideoPauseCount = 0;
+    this.playRequestId = 0;
+    this.volume = DEFAULT_BGM_VOLUME;
+  }
+}
+
+function createGlobalManager() {
+  // On HMR / module reload, clean up any previous module's window listeners
+  // while preserving and reusing the single audio element.
+  if (typeof window !== 'undefined' && typeof window[WINDOW_CLEANUP_KEY] === 'function') {
+    try {
+      window[WINDOW_CLEANUP_KEY]();
+    } catch (err) {
+      // Ignore cleanup errors
+    }
+  }
+
+  const instance = new BackgroundMusicManager();
+
+  if (typeof window !== 'undefined') {
+    window[WINDOW_CLEANUP_KEY] = () => {
+      instance.detachUnlockListeners();
+    };
+  }
+
+  return instance;
+}
+
+export const backgroundMusic = createGlobalManager();
+export default backgroundMusic;

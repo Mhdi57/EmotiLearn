@@ -1,170 +1,1063 @@
-.dashboard-screen {
+/* PIKO Phase 4 — Parent Dashboard Styles (Wireframe 10: Baloo Bhaijaan 2 + #185B7A / #59BBE9 / #A5DDFB / #49A3CE)
+   Adaptive Full-Viewport Layout for iPad Pro 12.9" (1366x1024) & Widescreen Desktop */
+
+.piko-parent-dashboard,
+.piko-parent-dashboard.screen {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100vw;
+  background: #ddf3fe;
+  color: #185b7a;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', 'Nunito', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* Top Blue Header Bar (#59BBE9) — 100% Full-Bleed Edge-to-Edge */
+.piko-dashboard-topbar {
+  width: 100%;
+  height: clamp(54px, 8vh, 76px);
+  background: #59bbe9;
+  padding: 0 clamp(28px, 4vw, 64px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.piko-dashboard-topbar__left,
+.piko-dashboard-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 1.8vw, 26px);
+}
+
+.piko-dashboard-logo {
+  height: clamp(30px, 4.4vh, 42px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.piko-dashboard-topbar__divider {
+  width: 1.5px;
+  height: clamp(24px, 3.6vh, 34px);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.piko-dashboard-back-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', sans-serif;
+  font-size: clamp(1.08rem, 1.4vw, 1.38rem);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 4px;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.piko-dashboard-back-btn:hover,
+.piko-dashboard-back-btn:focus-visible {
+  transform: translateX(-2px);
+  opacity: 0.92;
+}
+
+.piko-dashboard-home-icon-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease;
+}
+
+.piko-dashboard-home-icon-img {
+  height: clamp(26px, 3.8vh, 36px);
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.piko-dashboard-home-icon-btn:hover,
+.piko-dashboard-home-icon-btn:focus-visible {
+  transform: scale(1.06);
+}
+
+/* Main Dashboard Single-Page Container */
+.piko-dashboard-container {
+  flex: 1;
+  width: min(1420px, 93vw);
+  min-height: 0;
+  padding: clamp(10px, 1.8vh, 22px) 0 clamp(6px, 1.1vh, 14px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(8px, 1.4vh, 16px);
+  box-sizing: border-box;
+}
+
+.piko-dashboard-page-heading {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', sans-serif;
+  font-size: clamp(1.75rem, min(2.6vw, 4.2vh), 2.55rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #185b7a;
+  flex-shrink: 0;
+}
+
+/* 3-Column Middle Grid — Strictly Bounded Height so Current Plan Never Overlaps */
+.piko-dashboard-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr 0.72fr;
+  gap: clamp(14px, 1.6vw, 22px);
+  align-items: stretch;
+}
+
+.piko-dashboard-mid-stack {
+  display: grid;
+  grid-template-rows: 1.14fr 0.95fr 0.91fr;
+  gap: clamp(8px, 1.3vh, 14px);
+  min-height: 0;
+  height: 100%;
+}
+
+.piko-dash-card {
+  background: #ffffff;
+  border: 1.5px solid #b8d9e8;
+  border-radius: 12px;
+  padding: clamp(12px, 1.8vh, 20px) clamp(18px, 2vw, 26px);
+  box-sizing: border-box;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.piko-dash-card__title {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', sans-serif;
+  font-size: clamp(1.18rem, min(1.55vw, 2.7vh), 1.52rem);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: #185b7a;
+  flex-shrink: 0;
+}
+
+.piko-dash-card__subtitle {
+  margin: 2px 0 clamp(6px, 1.2vh, 14px);
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.88rem, min(1.08vw, 1.9vh), 1.08rem);
+  line-height: 1.15;
+  font-weight: 600;
+  color: #185b7a;
+  flex-shrink: 0;
+}
+
+/* Column 1: Learning Progress Vertical Timeline (Matching media_1794878974781_16bb63a5.png 1:1!) */
+.piko-dash-card--progress {
+  display: flex;
+  flex-direction: column;
+}
+
+.piko-stepper-list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  border-top: 1px solid #9ecae6;
+  padding-top: 4px;
+}
+
+.piko-stepper-item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(4px, 0.8vh, 10px) 0;
+}
+
+/* Horizontal divider line goes ALL the way left across the vertical connector line (matching media_1794878974781_16bb63a5.png!) */
+.piko-stepper-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #87c4e8;
+  z-index: 1;
+}
+
+.piko-stepper-item__rail {
+  position: relative;
+  width: 48px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Original Figma Stepper Circle Image (dash-step-1..4.png with built-in white outer ring!) */
+.piko-stepper-circle {
+  position: relative;
+  width: clamp(42px, 3.6vw, 52px);
+  height: clamp(42px, 3.6vw, 52px);
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+.piko-stepper-circle__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Original Figma Vertical Connector Line Image (dash-step-line.png) */
+.piko-stepper-line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: calc(100% + clamp(8px, 1.6vh, 20px));
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.piko-stepper-line__img {
+  width: 4px;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+}
+
+.piko-stepper-item__info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.piko-stepper-item__lvl {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.72rem, min(0.92vw, 1.6vh), 0.88rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #185b7a;
+}
+
+.piko-stepper-item__name {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.94rem, min(1.2vw, 2.1vh), 1.16rem);
+  line-height: 1.18;
+  font-weight: 700;
+  color: #185b7a;
+}
+
+/* Column 2 Card 1: Last Session */
+.piko-dash-card--last-session {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.piko-last-session-metrics {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.15fr;
+  gap: 8px;
+  align-items: center;
+  text-align: center;
+  margin-top: 2px;
+}
+
+.piko-metric-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.piko-metric-icon {
+  height: clamp(30px, min(2.8vw, 4.6vh), 44px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3px;
+}
+
+.piko-dash-icon-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.piko-dash-icon-img--plan {
+  height: clamp(32px, min(2.8vw, 4.6vh), 44px);
+  width: auto;
+}
+
+.piko-metric-icon svg {
+  height: 100%;
+  width: auto;
+}
+
+.piko-metric-val {
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.12rem, min(1.5vw, 2.5vh), 1.44rem);
+  font-weight: 800;
+  color: #185b7a;
+  line-height: 1.05;
+}
+
+.piko-metric-val--duration {
+  font-size: clamp(1.18rem, min(1.6vw, 2.65vh), 1.54rem);
+  margin-top: 2px;
+}
+
+.piko-metric-lbl {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.76rem, min(0.95vw, 1.65vh), 0.92rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #185b7a;
+}
+
+/* Column 2 Card 2: Areas to Improve */
+.piko-dash-card--improve {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.piko-practice-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.piko-practice-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.piko-practice-item__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  height: clamp(30px, min(2.8vw, 4.5vh), 42px);
+}
+
+.piko-practice-item__icon svg {
+  height: 100%;
+  width: auto;
+}
+
+.piko-practice-item__text strong {
+  display: block;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.9rem, min(1.15vw, 2vh), 1.12rem);
+  font-weight: 700;
+  color: #185b7a;
+  line-height: 1.12;
+}
+
+/* Column 2 Card 3: Parent Tip */
+.piko-dash-card--tip {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.piko-parent-tip-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.piko-parent-tip-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: clamp(32px, min(2.9vw, 4.8vh), 44px);
+}
+
+.piko-parent-tip-icon svg {
+  height: 100%;
+  width: auto;
+}
+
+.piko-parent-tip-text {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.84rem, min(1.06vw, 1.85vh), 1.02rem);
+  line-height: 1.25;
+  color: #185b7a;
+  font-weight: 600;
+}
+
+/* Column 3: Weekly Activity Bar Chart Card */
+.piko-dash-card--weekly {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.piko-weekly-stat {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.piko-weekly-stat strong {
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.65rem, min(2.4vw, 3.8vh), 2.35rem);
+  font-weight: 800;
+  color: #185b7a;
+  line-height: 0.98;
+}
+
+.piko-weekly-stat span {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.78rem, min(0.98vw, 1.7vh), 0.94rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #185b7a;
+}
+
+.piko-weekly-bars {
+  flex: 1;
+  min-height: 55px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+  margin: clamp(6px, 1.2vh, 12px) 0 clamp(4px, 0.8vh, 8px);
+}
+
+.piko-weekly-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.piko-weekly-bar-stage {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.piko-weekly-bar-fill {
+  width: clamp(11px, 1.1vw, 15px);
+  border-radius: 4px 4px 2px 2px;
+  background: #a5ddfb;
+}
+
+.piko-weekly-bar-fill--active {
+  background: #49a3ce;
+}
+
+.piko-weekly-bar-day {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.72rem, min(0.88vw, 1.5vh), 0.86rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #185b7a;
+}
+
+.piko-weekly-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #c6d4df;
+  padding-top: clamp(5px, 1vh, 10px);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.piko-weekly-footer__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.piko-weekly-footer__col:first-child {
+  border-right: 1px solid #c6d4df;
+}
+
+.piko-weekly-footer__col strong {
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.04rem, min(1.35vw, 2.3vh), 1.3rem);
+  font-weight: 800;
+  color: #185b7a;
+  line-height: 1.05;
+}
+
+.piko-weekly-footer__col span {
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.74rem, min(0.92vw, 1.6vh), 0.88rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #185b7a;
+}
+
+/* Bottom Full-Width Current Plan Card */
+.piko-dash-card--plan {
+  display: grid;
+  grid-template-columns: 0.9fr 1.35fr 0.78fr;
+  gap: clamp(16px, 2.2vw, 28px);
+  align-items: center;
+  padding: clamp(10px, 1.6vh, 16px) clamp(18px, 2.2vw, 26px);
+  flex-shrink: 0;
+}
+
+.piko-plan-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.piko-plan-book-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.piko-plan-name {
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.12rem, min(1.48vw, 2.5vh), 1.44rem);
+  font-weight: 800;
+  color: #185b7a;
+}
+
+.piko-plan-middle {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-left: 1px solid #c6d4df;
+  border-right: 1px solid #c6d4df;
+  padding: 2px clamp(18px, 2.4vw, 32px);
+}
+
+.piko-plan-progress-label {
+  display: flex;
+  justify-content: flex-start;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(0.92rem, min(1.18vw, 2vh), 1.14rem);
+  line-height: 1.1;
+  font-weight: 800;
+  color: #185b7a;
+}
+
+.piko-plan-progress-track {
+  width: 100%;
+  height: clamp(16px, 2.3vh, 22px);
+  border-radius: 11.28px;
+  background: #d2ecfa;
+  overflow: hidden;
+}
+
+.piko-plan-progress-fill {
+  height: 100%;
+  border-radius: 11.28px;
+  background: #49a3ce;
+}
+
+.piko-plan-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.78rem, min(0.98vw, 1.7vh), 0.94rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #185b7a;
+}
+
+.piko-plan-right {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.piko-plan-price-note {
+  text-align: center;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(0.8rem, min(1vw, 1.75vh), 0.96rem);
+  line-height: 1.1;
+  font-weight: 700;
+  color: #185b7a;
+}
+
+.piko-plan-btn {
+  height: clamp(28px, 3.8vh, 36px);
+  border-radius: 8px;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(0.84rem, min(1.06vw, 1.85vh), 1.02rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.piko-plan-btn--primary {
+  border: none;
+  background: #49a3ce;
+  color: #ffffff;
+}
+
+.piko-plan-btn--primary:hover {
+  background: #3d92bc;
+}
+
+.piko-plan-btn--outline {
+  border: 1.5px solid #49a3ce;
+  background: #ffffff;
+  color: #49a3ce;
+}
+
+.piko-plan-btn--outline:hover {
+  background: #f0f8ff;
+}
+
+/* Bottom-Left Footer */
+.piko-dashboard-footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(0.7rem, min(0.86vw, 1.5vh), 0.84rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #5b7892;
+  flex-shrink: 0;
+}
+
+.piko-dash-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   WIREFRAME 8, 11 & 14: CHOOSE YOUR PLAN + UPGRADE TO EMOTION PLUS + SUCCESS
+   Exact Figma Colors: #185B7A, #59BBE9, #F8FBFF, #49A3CE, #FBFCFF, #A0DFFD,
+   #2E8DBB, #465962, #636874, #C8DCF6, #D9EEF9, #96D1AC
+   ========================================================================== */
+.piko-choose-plan-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: #ddf3fe;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', 'Nunito', sans-serif;
+  color: #185b7a;
+  overflow: hidden;
+  user-select: none;
+}
+
+.piko-choose-plan-page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: filter 0.22s ease;
+}
+
+.piko-choose-plan-page--blurred {
+  filter: blur(5px);
+  pointer-events: none;
+}
+
+.piko-choose-plan-container {
+  flex: 1;
+  width: min(1360px, 92vw);
+  min-height: 0;
+  padding: clamp(14px, 2.5vh, 28px) 0 clamp(10px, 1.8vh, 18px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(10px, 1.8vh, 20px);
+  box-sizing: border-box;
+}
+
+.piko-choose-plan-header {
+  flex-shrink: 0;
+}
+
+.piko-choose-plan-title {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(2.15rem, min(3.2vw, 5.1vh), 3.05rem);
+  font-weight: 800;
+  line-height: 1.08;
+  color: #185b7a;
+}
+
+.piko-choose-plan-subtitle {
+  margin: 4px 0 0;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(1.12rem, min(1.48vw, 2.45vh), 1.42rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #185b7a;
+}
+
+/* 3 Equal Plan Cards Grid (Matching 405x673 Figma Cards) */
+.piko-choose-plan-cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(18px, 2.4vw, 34px);
+  align-items: stretch;
+}
+
+.piko-figma-plan-card {
+  background: #fbfcff;
+  border: 2px solid #a0dffd;
+  border-radius: 14px;
+  padding: clamp(20px, 3.2vh, 34px) clamp(22px, 2.5vw, 36px) clamp(20px, 3vh, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.piko-figma-plan-card__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.piko-figma-plan-card__icon-wrap {
+  height: clamp(64px, 9.6vh, 96px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: clamp(12px, 1.8vh, 20px);
+}
+
+.piko-figma-plan-card__icon {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.piko-figma-plan-card__name {
+  margin: 0 0 4px;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.65rem, min(2.25vw, 3.7vh), 2.22rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #185b7a;
+}
+
+.piko-figma-plan-card__price {
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.18rem, min(1.58vw, 2.65vh), 1.52rem);
+  color: #185b7a;
+  line-height: 1.2;
+}
+
+.piko-figma-plan-card__price strong {
+  font-weight: 800;
+}
+
+.piko-figma-plan-card__price span {
+  font-weight: 500;
+}
+
+.piko-figma-plan-card__divider {
+  width: 100%;
+  height: 1.5px;
+  background: #a0dffd;
+  margin: clamp(14px, 2.3vh, 24px) 0;
+  flex-shrink: 0;
+}
+
+.piko-figma-plan-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.piko-figma-plan-card__tagline {
+  margin: 0 0 clamp(12px, 2.1vh, 22px);
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(1.14rem, min(1.48vw, 2.5vh), 1.4rem);
+  font-weight: 500;
+  color: #185b7a;
+}
+
+.piko-figma-plan-card__features {
+  list-style: none;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  background-color: var(--bg-main);
-  min-height: 100vh;
+  gap: clamp(12px, 2vh, 20px);
 }
 
-.dashboard-header {
+.piko-figma-plan-card__feature-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(1.08rem, min(1.4vw, 2.35vh), 1.34rem);
+  font-weight: 600;
+  color: #185b7a;
+  line-height: 1.22;
+}
+
+.piko-figma-plan-card__check-icon {
+  width: clamp(26px, 3.4vh, 33px);
+  height: clamp(26px, 3.4vh, 33px);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.piko-figma-plan-card__footer {
+  margin-top: clamp(16px, 2.6vh, 26px);
+  flex-shrink: 0;
+}
+
+.piko-figma-plan-btn {
   width: 100%;
-  padding: 16px 24px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.dashboard-header h2 {
-  margin: 0;
-  font-size: 1.5rem;
-  color: var(--text-main);
-}
-
-.dashboard-content {
-  width: 100%;
-  max-width: 800px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.stats-cards {
-  display: flex;
-  gap: 16px;
-  justify-content: space-between;
-}
-
-.stat-card {
-  flex: 1;
-  background: white;
-  padding: 24px 16px;
-  border-radius: var(--border-radius-lg);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-top: 4px solid var(--primary);
-}
-
-.stat-card:nth-child(2) { border-top-color: var(--secondary); }
-.stat-card:nth-child(3) { border-top-color: #FFD700; }
-
-.stat-icon {
-  font-size: 2rem;
-  margin-bottom: 8px;
-}
-
-.stat-value {
-  font-size: 2rem;
-  font-weight: 900;
-  color: var(--text-main);
-  line-height: 1;
-  margin-bottom: 4px;
-}
-
-.stat-label {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  font-weight: 700;
-}
-
-.history-section {
-  padding: 24px;
-}
-
-.history-section h3 {
-  margin-top: 0;
-  margin-bottom: 16px;
-  color: var(--text-main);
-  font-size: 1.3rem;
-  border-bottom: 2px solid #E2E8F0;
-  padding-bottom: 12px;
-}
-
-.history-empty {
-  text-align: center;
-  color: var(--text-muted);
-  padding: 20px 0;
-  font-style: italic;
-}
-
-.history-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  max-height: 400px;
-  overflow-y: auto;
-  padding-right: 8px;
-}
-
-.history-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.history-list::-webkit-scrollbar-thumb {
-  background-color: #CBD5E0;
+  height: clamp(48px, 6.8vh, 62px);
   border-radius: 10px;
-}
-
-.history-item {
-  background: #F7FAFC;
-  border: 1px solid #E2E8F0;
-  padding: 12px 16px;
-  border-radius: var(--border-radius);
-  display: flex;
-  justify-content: space-between;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', sans-serif;
+  font-size: clamp(1.16rem, min(1.52vw, 2.55vh), 1.44rem);
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
-  transition: transform 0.2s ease;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
-.history-item:hover {
-  transform: translateX(4px);
-  border-color: var(--primary-light);
+.piko-figma-plan-btn--choose {
+  background: #ffffff;
+  border: 2px solid #49a3ce;
+  color: #49a3ce;
 }
 
-.history-info {
+.piko-figma-plan-btn--choose:hover {
+  background: #f2f9fe;
+  transform: translateY(-1px);
+}
+
+.piko-figma-plan-btn--current {
+  background: #d2ecfa;
+  border: none;
+  color: #2e8dbb;
+  cursor: default;
+}
+
+.piko-figma-plan-btn--upgrade {
+  background: #49a3ce;
+  border: none;
+  color: #ffffff;
+}
+
+.piko-figma-plan-btn--upgrade:hover {
+  background: #3d92bc;
+  transform: translateY(-1px);
+}
+
+/* ===== WIREFRAME 11 & 14: EXACT FIGMA ARTWORK MODAL CARDS (647x664) ===== */
+.piko-upgrade-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  background: rgba(70, 89, 98, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  animation: fadeIn 0.2s ease;
+}
+
+.piko-upgrade-art-modal {
+  position: relative;
+  width: min(560px, 88vw, 72vh);
+  aspect-ratio: 647 / 664;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(24, 91, 122, 0.2);
+}
+
+.piko-upgrade-art-modal__img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.piko-upgrade-hit-btn {
+  position: absolute;
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.piko-upgrade-hit-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.piko-upgrade-hit-btn:focus-visible {
+  outline: 3px solid #49a3ce;
+  outline-offset: 2px;
+}
+
+/* Top-Right X Close Button Hit-Target */
+.piko-upgrade-hit-btn--close {
+  top: 2.8%;
+  right: 3.2%;
+  width: 8%;
+  height: 8%;
+  border-radius: 50%;
+}
+
+/* Confirm Upgrade Button Hit-Target (Wireframe 11) */
+.piko-upgrade-hit-btn--confirm {
+  left: 8.5%;
+  right: 8.5%;
+  top: 75.2%;
+  height: 9.8%;
+}
+
+/* Cancel Button Hit-Target (Wireframe 11) */
+.piko-upgrade-hit-btn--cancel {
+  left: 8.5%;
+  right: 8.5%;
+  top: 87.2%;
+  height: 8.3%;
+}
+
+/* Back To Home Button Hit-Target (Wireframe 14) */
+.piko-upgrade-hit-btn--home {
+  left: 8.5%;
+  right: 8.5%;
+  top: 77%;
+  height: 13.5%;
+}
+
+.piko-plan-tier-card ul {
+  margin: 0 0 16px;
+  padding-left: 0;
+  list-style: none;
+  font-size: 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
-.history-date {
-  font-size: 0.8rem;
-  color: var(--text-light);
+.piko-plan-tier-card__btn {
+  min-height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
-.history-child {
-  font-size: 0.95rem;
-  color: var(--text-main);
-}
+@media (max-width: 900px) {
+  .piko-parent-dashboard,
+  .piko-parent-dashboard.screen {
+    height: auto;
+    overflow-y: auto;
+  }
 
-.history-details {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
+  .piko-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
 
-.history-emotion {
-  font-size: 0.95rem;
-  color: var(--text-main);
-}
+  .piko-dash-card--plan {
+    grid-template-columns: 1fr;
+  }
 
-.history-stars {
-  font-size: 1.1rem;
-  letter-spacing: 2px;
-}
+  .piko-plan-middle {
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid #a5ddfb;
+    border-bottom: 1px solid #a5ddfb;
+    padding: 12px 0;
+  }
 
-@media (max-width: 640px) {
-  .stats-cards {
-    flex-direction: column;
+  .piko-plans-grid {
+    grid-template-columns: 1fr;
   }
 }

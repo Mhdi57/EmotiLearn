@@ -14,6 +14,14 @@ const historySchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  detectedEmotion: {
+    type: String,
+    default: null,
+  },
+  level: {
+    type: Number,
+    default: 1,
+  },
   success: {
     type: Boolean,
     required: true,
@@ -21,6 +29,18 @@ const historySchema = new mongoose.Schema({
   starsEarned: {
     type: Number,
     required: true,
+  },
+  characterId: {
+    type: String,
+    default: null,
+  },
+  hintsUsed: {
+    type: Number,
+    default: 0,
+  },
+  durationSeconds: {
+    type: Number,
+    default: 0,
   },
   date: {
     type: Date,

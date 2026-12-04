@@ -1,0 +1,217 @@
+/* =============================================
+   SplashScreen.css — Scoped Phase 1a Splash Styles
+   All selectors are scoped under .piko-splash to
+   avoid affecting existing HomeScreen or gameplay.
+   ============================================= */
+
+.piko-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background-color: #fbf9f3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 1;
+  transform: scale(1);
+  animation: pikoSplashEnter 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition:
+    opacity 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-splash--exiting {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.piko-splash:focus-visible {
+  outline: 4px solid #4a90e2;
+  outline-offset: -8px;
+}
+
+/* Artwork stage — preserves full-bleed Figma pattern while keeping
+   the central PIKO logo + "Getting things ready..." uncropped on all viewports */
+.piko-splash__stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 220vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.piko-splash__artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  pointer-events: none;
+}
+
+/* Bottom HUD visually hidden so the waiting screen shows purely the original Figma splash artwork */
+.piko-splash__hud {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.piko-splash__progress-track {
+  width: 100%;
+  height: 10px;
+  background: rgba(120, 190, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(74, 144, 226, 0.12);
+}
+
+.piko-splash__progress-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #7cc0ff 0%, #4a90e2 100%);
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: pikoSplashProgress 1700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.piko-splash__skip-btn {
+  appearance: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: #3b82c4;
+  border: 2px solid rgba(120, 190, 255, 0.55);
+  border-radius: 999px;
+  padding: 8px 20px;
+  min-height: 40px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.piko-splash__skip-btn:hover {
+  background: #ffffff;
+  border-color: #4a90e2;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(74, 144, 226, 0.16);
+}
+
+.piko-splash__skip-btn:active {
+  transform: translateY(0);
+}
+
+.piko-splash__skip-btn:focus-visible {
+  outline: 3px solid #2c6fb5;
+  outline-offset: 3px;
+}
+
+/* Visually hidden helper for screen readers */
+.piko-splash__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes pikoSplashEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pikoSplashFloat {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.018);
+  }
+}
+
+@keyframes pikoSplashProgress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Small viewports adjustments */
+@media (max-width: 480px) {
+  .piko-splash__hud {
+    bottom: 20px;
+    gap: 10px;
+    width: min(240px, 84vw);
+  }
+
+  .piko-splash__skip-btn {
+    font-size: 0.85rem;
+    padding: 7px 16px;
+  }
+}
+
+/* Reduced motion accessibility support */
+@media (prefers-reduced-motion: reduce) {
+  .piko-splash {
+    animation: none;
+    transition: opacity 150ms linear;
+  }
+
+  .piko-splash--exiting {
+    transform: none;
+  }
+
+  .piko-splash__artwork {
+    animation: none;
+    transform: none;
+  }
+
+  .piko-splash__progress-fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .piko-splash__skip-btn {
+    transition: none;
+  }
+
+  .piko-splash__skip-btn:hover {
+    transform: none;
+  }
+}
+

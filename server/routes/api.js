@@ -16,8 +16,15 @@ router.get('/history', async (req, res) => {
 // POST /api/history - Create a new history record
 router.post('/history', async (req, res) => {
   try {
-    const { id, childName, emotion, success, starsEarned, date } = req.body;
-    
+    const id = req.body.id || Date.now().toString();
+    const childName = req.body.childName || req.body.child_name || 'Friend';
+    const emotion = req.body.emotion;
+    const detectedEmotion = req.body.detectedEmotion || req.body.detected_emotion || null;
+    const level = req.body.level !== undefined ? Number(req.body.level) : 1;
+    const success = req.body.success;
+    const starsEarned = req.body.starsEarned !== undefined ? req.body.starsEarned : req.body.stars_earned;
+    const date = req.body.date || req.body.timestamp;
+
     // Basic validation
     if (!id || !childName || !emotion || success === undefined || starsEarned === undefined) {
       return res.status(400).json({ error: 'Missing required fields' });
@@ -27,8 +34,13 @@ router.post('/history', async (req, res) => {
       id,
       childName,
       emotion,
+      detectedEmotion,
+      level,
       success,
-      starsEarned,
+      starsEarned: Number(starsEarned),
+      characterId: req.body.characterId || null,
+      hintsUsed: Number(req.body.hintsUsed || 0),
+      durationSeconds: Number(req.body.durationSeconds || 0),
       date: date || new Date()
     });
 

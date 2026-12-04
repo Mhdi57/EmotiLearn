@@ -40,7 +40,7 @@ export const ALL_EMOTIONS = {
 };
 
 export const LEVEL_EMOTIONS = {
-  1: ['happy', 'sad', 'neutral'],
-  2: ['happy', 'sad', 'neutral', 'angry', 'surprised'],
+  1: ['happy'],
+  2: ['sad'],
   3: ['happy', 'sad', 'neutral', 'angry', 'surprised', 'scared']
 };

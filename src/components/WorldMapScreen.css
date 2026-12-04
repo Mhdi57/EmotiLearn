@@ -1,0 +1,908 @@
+/* ==========================================================================
+   PIKO — Phase 2: Interactive World Map Screen
+   Full-screen horizontally scrollable world map (4096 × 1440 master canvas):
+     1. Terrain & winding path (z-index: 1)
+     2. Static park decorations (z-index: 2)
+     3. Pathway lampposts with gentle independent sway + scroll wind (z-index: 3)
+     4. 21 individual trees/bushes BEHIND the houses with independent sway + scroll wind (z-index: 4)
+     5. Six interactive level houses IN FRONT of trees (z-index: 6)
+     6. Atmospheric clouds on right horizon (z-index: 8)
+   ========================================================================== */
+
+.piko-world-map-screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #89ad65;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+  font-family: 'Fredoka', 'Nunito', 'Segoe UI', sans-serif;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pikoMapStageIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pikoMapStageIn {
+  from {
+    opacity: 0.92;
+    transform: scale(1.012);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.piko-world-map-screen--entering {
+  pointer-events: none;
+}
+
+/* Smoothly fade map HUD overlays while zooming straight into the clicked house */
+.piko-world-map-screen--zooming .piko-map-topbar,
+.piko-world-map-screen--zooming .piko-map-bottom-back-btn,
+.piko-world-map-screen--zooming .piko-map-pan-arrow {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep the map DOM + decoded GPU textures alive while inside a level so returning to the Map is instant */
+.piko-world-map-screen--hidden {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none !important;
+}
+
+.piko-world-map-screen--hidden * {
+  animation-play-state: paused !important;
+  pointer-events: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Top Navigation Bar
+   -------------------------------------------------------------------------- */
+.piko-map-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(12px, 2vw, 24px) clamp(16px, 3vw, 36px);
+  pointer-events: none;
+}
+
+.piko-map-topbar__left,
+.piko-map-topbar__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 16px);
+  pointer-events: auto;
+}
+
+.piko-map-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: 3.5px solid #ffffff;
+  background: #59bbe9;
+  color: #ffffff;
+  font-family: 'Fredoka', 'Baloo 2', 'Nunito', sans-serif;
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3px #49a3ce,
+    0 5px 14px rgba(18, 68, 108, 0.24);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.piko-map-back-btn:hover {
+  background: #4cb0e0;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 3px #3f96bf,
+    0 7px 18px rgba(18, 68, 108, 0.3);
+}
+
+.piko-map-back-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.piko-map-back-btn:focus-visible,
+.piko-map-icon-btn:focus-visible,
+.piko-map-parent-btn:focus-visible,
+.piko-map-pan-arrow:focus-visible {
+  outline: 3px solid #ffe066;
+  outline-offset: 3px;
+}
+
+.piko-map-back-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.piko-map-brand {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+}
+
+.piko-map-brand__text {
+  font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 3px 10px rgba(34, 72, 28, 0.32);
+}
+
+.piko-map-brand__logo-img {
+  height: clamp(36px, 4.2vw, 52px);
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 8px rgba(24, 62, 30, 0.28));
+}
+
+.piko-map-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #4ba9ef;
+  box-shadow: 0 4px 12px rgba(24, 62, 30, 0.2);
+}
+
+.piko-map-player-pill__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eaf5ff;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.piko-map-player-pill__avatar img {
+  width: 100%;
+  height: 132%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.piko-map-player-pill__name {
+  font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+  font-weight: 800;
+  color: #1f5f99;
+}
+
+.piko-map-icon-btn {
+  width: clamp(44px, 5.4vh, 54px);
+  height: clamp(44px, 5.4vh, 54px);
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  filter: drop-shadow(0 5px 12px rgba(18, 68, 108, 0.22));
+  transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+}
+
+.piko-map-icon-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: drop-shadow(0 7px 16px rgba(18, 68, 108, 0.3));
+}
+
+.piko-map-icon-btn--muted {
+  opacity: 0.65;
+}
+
+.piko-map-top-btn-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.piko-map-parent-btn {
+  height: clamp(44px, 5.4vh, 54px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  filter: drop-shadow(0 5px 12px rgba(18, 68, 108, 0.22));
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.piko-map-parent-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 7px 16px rgba(18, 68, 108, 0.3));
+}
+
+.piko-map-parent-btn-img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Feedback Banner
+   -------------------------------------------------------------------------- */
+.piko-map-feedback-banner {
+  position: absolute;
+  top: clamp(74px, 10vh, 96px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  background: rgba(255, 255, 255, 0.97);
+  color: #1c5388;
+  border: 3px solid #4ba9ef;
+  border-radius: 999px;
+  padding: 10px 24px;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(17, 52, 24, 0.28);
+  animation: pikoMapBannerPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+
+@keyframes pikoMapBannerPop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Left / Right Floating Panning Arrows (Centered Chubby PIKO Vector Chevrons)
+   -------------------------------------------------------------------------- */
+.piko-map-pan-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 28;
+  width: clamp(50px, 6.4vh, 62px);
+  height: clamp(50px, 6.4vh, 62px);
+  border-radius: 50%;
+  border: 3.5px solid #fcfbf5;
+  background: #59bbe9;
+  color: #ffffff;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3.5px #49a3ce,
+    0 8px 22px rgba(16, 52, 26, 0.26);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.piko-map-pan-arrow__svg {
+  width: 52%;
+  height: 52%;
+  display: block;
+  pointer-events: none;
+}
+
+.piko-map-pan-arrow--left {
+  left: clamp(16px, 2.2vw, 28px);
+}
+
+.piko-map-pan-arrow--right {
+  right: clamp(16px, 2.2vw, 28px);
+}
+
+.piko-map-pan-arrow:hover {
+  background: #4cb0e0;
+  transform: translateY(-50%) scale(1.08);
+  box-shadow:
+    inset 0 0 0 3.5px #3f96bf,
+    0 10px 26px rgba(16, 52, 26, 0.34);
+}
+
+.piko-map-pan-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* --------------------------------------------------------------------------
+   Full-Viewport Horizontal Scrollable Map Container
+   Height fills 100vh / 100dvh completely (no top/bottom letterboxing!),
+   and width expands proportionally (4096 / 1440 = 2.8444 × viewport height)
+   so the user can smoothly pan/scroll left and right across the map.
+   -------------------------------------------------------------------------- */
+.piko-map-scroll-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  cursor: grab;
+  transform-origin: var(--house-zoom-x, 50%) var(--house-zoom-y, 50%);
+  transform: scale(1);
+  will-change: transform;
+}
+
+.piko-map-scroll-viewport--zooming {
+  overflow: hidden;
+  transform: scale(2.85);
+  transition: transform 620ms cubic-bezier(0.32, 0.08, 0.22, 1);
+}
+
+.piko-map-scroll-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.piko-map-scroll-viewport--dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.piko-map-canvas {
+  --scroll-tree-wind: 0deg;
+  --scroll-lamp-wind: 0deg;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  aspect-ratio: 4096 / 1440;
+  min-width: 100vw;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.piko-map-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.piko-map-layer--terrain {
+  z-index: 1;
+}
+
+.piko-map-layer--decor {
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 3 (z-index: 3): Pathway Lampposts
+   Gentler sway than trees + subtle scroll-reactive wind bend
+   -------------------------------------------------------------------------- */
+.piko-map-lamps-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.piko-map-lamp-slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.piko-map-lamp-wind-wrap {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 95%;
+  transform: rotate(var(--scroll-lamp-wind, 0deg));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-map-lamp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 95%;
+  animation: pikoSingleLampSway var(--lamp-dur, 4s) ease-in-out infinite alternate;
+  animation-delay: var(--lamp-delay, 0s);
+}
+
+@keyframes pikoSingleLampSway {
+  0% {
+    transform: rotate(-0.85deg);
+  }
+  100% {
+    transform: rotate(0.95deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Layer 4 (z-index: 4): 21 Individual Trees & Bushes BEHIND the Houses
+   Each tree has its own asynchronous wave (--tree-dur, --tree-delay)
+   and bends smoothly when scrolling left/right (--scroll-tree-wind)
+   -------------------------------------------------------------------------- */
+.piko-map-trees-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.piko-map-tree-slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.piko-map-tree-wind-wrap {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 92%;
+  transform: rotate(var(--scroll-tree-wind, 0deg));
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-map-tree-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 92%;
+  animation: pikoSingleTreeSway var(--tree-dur, 4.2s) ease-in-out infinite alternate;
+  animation-delay: var(--tree-delay, 0s);
+}
+
+@keyframes pikoSingleTreeSway {
+  0% {
+    transform: rotate(-2.4deg) skewX(1.2deg) scale(1);
+  }
+  50% {
+    transform: rotate(0.4deg) skewX(-0.3deg) scale(1.01);
+  }
+  100% {
+    transform: rotate(2.6deg) skewX(-1.4deg) scale(1.005);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Layer 5 (z-index: 6): Interactive Level Houses (IN FRONT OF TREES)
+   -------------------------------------------------------------------------- */
+.piko-map-houses-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.piko-map-house-slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.piko-map-house-btn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center 78%;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease;
+}
+
+.piko-map-house-btn:focus-visible {
+  outline: 4px solid #ffe066;
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+
+/* Available / Completed hover lift */
+.piko-map-house-btn--available:hover,
+.piko-map-house-btn--completed:hover {
+  transform: translateY(-5px) scale(1.045);
+  filter: drop-shadow(0 14px 22px rgba(24, 68, 22, 0.34));
+}
+
+.piko-map-house-btn--available .piko-map-house-img {
+  filter: drop-shadow(0 8px 16px rgba(34, 92, 30, 0.25));
+}
+
+/* Squash-and-stretch interaction (180–240ms) when tapped/clicked */
+.piko-map-house-btn--squash {
+  animation: pikoHouseSquashStretch 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes pikoHouseSquashStretch {
+  0% {
+    transform: scale(1, 1);
+  }
+  38% {
+    transform: scale(1.11, 0.89) translateY(4px);
+  }
+  75% {
+    transform: scale(0.95, 1.07) translateY(-6px);
+  }
+  100% {
+    transform: scale(1.04, 1.04) translateY(-3px);
+  }
+}
+
+/* Gentle locked shake feedback */
+.piko-map-house-btn--shake {
+  animation: pikoHouseLockedShake 380ms ease-in-out;
+}
+
+@keyframes pikoHouseLockedShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-1.5deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(1.5deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+  80% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+
+.piko-map-house-artwork-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.piko-map-house-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: filter 220ms ease, opacity 220ms ease;
+}
+
+/* Locked & Coming Soon visual treatment matching Figma Wireframes */
+.piko-map-house-btn--locked .piko-map-house-img,
+.piko-map-house-btn--coming-soon .piko-map-house-img {
+  filter: saturate(0.58) brightness(0.84) contrast(0.92);
+}
+
+.piko-map-house-btn--locked:hover,
+.piko-map-house-btn--coming-soon:hover {
+  transform: translateY(-2px) scale(1.015);
+}
+
+/* Center Figma 3D Lock Icon Overlay */
+.piko-map-house-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.piko-map-lock-icon-img {
+  width: clamp(44px, 6.2vh, 66px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* House Label & Status Pill */
+.piko-map-house-badge {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #4ba9ef;
+  box-shadow: 0 4px 12px rgba(22, 55, 24, 0.22);
+  white-space: nowrap;
+  z-index: 7;
+}
+
+.piko-map-house-btn--completed .piko-map-house-badge {
+  border-color: #2fb36d;
+}
+
+.piko-map-house-btn--locked .piko-map-house-badge,
+.piko-map-house-btn--coming-soon .piko-map-house-badge {
+  border-color: #95a5b5;
+  background: rgba(248, 250, 252, 0.94);
+}
+
+.piko-map-house-badge__num {
+  font-size: clamp(0.75rem, 1.4vh, 0.94rem);
+  font-weight: 800;
+  color: #24486b;
+}
+
+.piko-map-house-badge__tag {
+  font-size: clamp(0.68rem, 1.25vh, 0.84rem);
+  font-weight: 800;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
+
+.piko-map-house-badge__tag--available {
+  background: #4ba9ef;
+  color: #ffffff;
+}
+
+.piko-map-house-badge__tag--completed {
+  background: #e6f9ef;
+  color: #1d8a4e;
+}
+
+.piko-map-house-badge__tag--locked {
+  background: #eef2f6;
+  color: #5a6c7d;
+}
+
+.piko-map-house-badge__tag--coming-soon {
+  background: #fff3cd;
+  color: #8a5a00;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 5b (z-index: 7): Original Figma Isometric Lock Silhouette Overlays
+   -------------------------------------------------------------------------- */
+.piko-map-layer--lock-overlay {
+  z-index: 7;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Layer 6 (z-index: 8): Atmospheric right-edge clouds (Asset #20)
+   -------------------------------------------------------------------------- */
+.piko-map-layer--clouds {
+  z-index: 8;
+  animation: pikoCloudsDrift 9s ease-in-out infinite alternate;
+}
+
+@keyframes pikoCloudsDrift {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    transform: translateX(0.6%) scale(1.01);
+  }
+}
+
+.piko-map-bottom-back-btn {
+  position: absolute;
+  left: clamp(18px, 3vw, 42px);
+  bottom: clamp(16px, 2.8vh, 34px);
+  z-index: 32;
+  width: clamp(54px, 7vh, 72px);
+  height: clamp(54px, 7vh, 72px);
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(18, 68, 108, 0.24));
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.piko-map-bottom-back-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  filter: drop-shadow(0 8px 18px rgba(18, 68, 108, 0.32));
+}
+
+.piko-map-bottom-back-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.piko-map-back-btn-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.piko-map-bottom-back-btn:focus-visible {
+  outline: 3px solid #ffe066;
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom Helper Bar
+   -------------------------------------------------------------------------- */
+.piko-map-footer {
+  position: absolute;
+  bottom: clamp(10px, 1.8vh, 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  pointer-events: none;
+}
+
+.piko-map-footer__hint {
+  background: rgba(255, 255, 255, 0.93);
+  border: 2.5px solid #ffffff;
+  border-radius: 999px;
+  padding: 7px 20px;
+  font-size: clamp(0.84rem, 1.05vw, 1rem);
+  font-weight: 800;
+  color: #285930;
+  box-shadow: 0 6px 18px rgba(20, 52, 18, 0.22);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Parent Area PIN Modal
+   -------------------------------------------------------------------------- */
+.piko-map-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(16, 38, 58, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.piko-map-modal {
+  background: #ffffff;
+  border-radius: 24px;
+  border: 3px solid #4ba9ef;
+  padding: 28px 26px;
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+  box-shadow: 0 20px 48px rgba(12, 35, 56, 0.32);
+}
+
+.piko-map-modal__title {
+  margin: 0 0 8px;
+  font-size: 1.45rem;
+  color: #1d4f80;
+}
+
+.piko-map-modal__desc {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+  color: #4f6880;
+}
+
+.piko-map-modal__input {
+  width: 160px;
+  padding: 10px 14px;
+  font-size: 1.5rem;
+  text-align: center;
+  letter-spacing: 0.35em;
+  border-radius: 14px;
+  border: 2.5px solid #bcd8f0;
+  margin-bottom: 12px;
+}
+
+.piko-map-modal__error {
+  color: #d93838;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.piko-map-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.piko-map-modal__btn {
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+}
+
+.piko-map-modal__btn--cancel {
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+.piko-map-modal__btn--submit {
+  background: #4ba9ef;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive Portrait / Small Screen Adjustments & Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .piko-map-player-pill__name {
+    display: none;
+  }
+
+  .piko-map-player-pill {
+    padding: 4px;
+  }
+
+  .piko-map-footer__hint {
+    font-size: 0.78rem;
+    padding: 6px 14px;
+  }
+
+  .piko-map-pan-arrow {
+    width: 42px;
+    height: 42px;
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piko-world-map-screen,
+  .piko-map-house-btn,
+  .piko-map-back-btn,
+  .piko-map-icon-btn,
+  .piko-map-parent-btn,
+  .piko-map-tree-wind-wrap,
+  .piko-map-lamp-wind-wrap {
+    transition: none !important;
+  }
+
+  .piko-map-tree-img,
+  .piko-map-lamp-img,
+  .piko-map-layer--clouds,
+  .piko-map-house-btn--squash,
+  .piko-map-house-btn--shake,
+  .piko-map-feedback-banner {
+    animation: none !important;
+  }
+}

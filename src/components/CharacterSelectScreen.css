@@ -1,0 +1,877 @@
+/* =============================================
+   CharacterSelectScreen.css — Phase 1b (Wireframe 24–28 & Video Prototype)
+   Main Welcome + Character Selection Screen
+   Adaptive Single-Page Full-Viewport Layout
+   ============================================= */
+
+.piko-char-select {
+  position: relative;
+  width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #d6ebe1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: 'Nunito', sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  animation: pikoWelcomeFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Room background layer (Contact Sheet #22: 5d6fa19c211955139d85cf3b3cb4ea1ec87d85a1) */
+.piko-char-select__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.piko-char-select__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
+}
+
+/* ---- Top Navigation Bar ---- */
+.piko-char-select__topbar {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(14px, 3vh, 34px) clamp(20px, 4.2vw, 60px) 0;
+  flex-shrink: 0;
+}
+
+.piko-char-select__logo {
+  display: inline-flex;
+  align-items: center;
+  filter: drop-shadow(0 2px 6px rgba(22, 55, 90, 0.08));
+}
+
+.piko-char-select__logo-svg {
+  width: clamp(86px, 9vw, 130px);
+  height: auto;
+  display: block;
+}
+
+.piko-char-select__top-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+  position: relative;
+}
+
+/* Original Figma Image Buttons for Top-Right Controls (EN, Sound, ?, Parent Area) */
+.piko-char-select__img-top-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 10px rgba(29, 78, 124, 0.14));
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), filter 190ms ease, opacity 190ms ease;
+}
+
+.piko-char-select__img-top-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 6px 14px rgba(29, 78, 124, 0.22));
+}
+
+.piko-char-select__img-top-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.piko-char-select__img-top-btn--active {
+  filter: brightness(0.94) drop-shadow(0 6px 14px rgba(29, 78, 124, 0.26));
+}
+
+.piko-char-select__img-top-btn--muted {
+  opacity: 0.62;
+  filter: grayscale(0.45);
+}
+
+.piko-char-select__img-top-btn:focus-visible {
+  outline: 3px solid #1e4e79;
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+.piko-char-select__top-btn-img {
+  height: clamp(42px, 4.2vw, 56px);
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.piko-char-select__icon-btn,
+.piko-char-select__parent-btn {
+  appearance: none;
+  background: #59bbe9;
+  color: #ffffff;
+  border: 3.5px solid #ffffff;
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3px #49a3ce,
+    0 4px 12px rgba(29, 78, 124, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 190ms ease,
+    box-shadow 190ms ease;
+}
+
+.piko-char-select__icon-btn {
+  width: clamp(40px, 3.6vw, 50px);
+  height: clamp(40px, 3.6vw, 50px);
+  border-radius: 50%;
+  font-size: clamp(0.86rem, 1.02vw, 1.02rem);
+  padding: 0;
+}
+
+.piko-char-select__icon-btn--active {
+  background: #49a3ce;
+  box-shadow:
+    inset 0 0 0 3px #3688b0,
+    0 6px 14px rgba(29, 78, 124, 0.22);
+}
+
+.piko-char-select__icon-btn--muted {
+  background: #7898b3;
+  box-shadow:
+    inset 0 0 0 3px #5c7c97,
+    0 4px 12px rgba(29, 78, 124, 0.14);
+}
+
+.piko-char-select__parent-btn {
+  height: clamp(40px, 3.6vw, 50px);
+  padding: 0 clamp(16px, 2vw, 26px);
+  border-radius: 999px;
+  font-size: clamp(0.86rem, 1.04vw, 1.02rem);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.piko-char-select__icon-btn:hover,
+.piko-char-select__parent-btn:hover {
+  transform: translateY(-2px);
+  background: #4cb0e0;
+  box-shadow:
+    inset 0 0 0 3px #3f96bf,
+    0 6px 16px rgba(29, 78, 124, 0.22);
+}
+
+.piko-char-select__icon-btn:active,
+.piko-char-select__parent-btn:active {
+  transform: translateY(0);
+}
+
+.piko-char-select__icon-btn:focus-visible,
+.piko-char-select__parent-btn:focus-visible {
+  outline: 3px solid #1e4e79;
+  outline-offset: 3px;
+}
+
+/* ---- Main Stage (Left Speech Bubble + Start CTA | Right Hero Character + Thumbnail Bar) ---- */
+.piko-char-select__stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 0 clamp(20px, 4.5vw, 76px);
+  min-height: 0;
+}
+
+/* Left Column: Speech Bubble & Start Button moved closer to the right toward the character */
+.piko-char-select__left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  gap: clamp(14px, 2.8vh, 30px);
+  margin-right: clamp(-42px, -2.8vw, -12px);
+  padding-bottom: clamp(16px, 4.5vh, 52px);
+  z-index: 4;
+}
+
+.piko-char-select__bubble-wrap {
+  position: relative;
+  width: clamp(280px, 36vw, 500px);
+  filter: drop-shadow(0 10px 24px rgba(34, 72, 95, 0.1));
+  animation: pikoBubbleFloat 3.6s ease-in-out infinite alternate;
+  transition: width 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-char-select__bubble-wrap--help,
+.piko-char-select__bubble-wrap--language {
+  width: clamp(330px, 44vw, 580px);
+  margin-right: clamp(-30px, -2vw, -10px);
+}
+
+@keyframes pikoBubbleFloat {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(-5px);
+  }
+}
+
+.piko-char-select__bubble-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* In-Bubble Content for "How to Play" and "Language" (matching media_1794612744159_71144685.jpg) */
+.piko-char-select__how-card,
+.piko-char-select__lang-card-wrap {
+  position: relative;
+  width: 100%;
+  animation: pikoWelcomeFadeIn 220ms ease forwards;
+}
+
+.piko-char-select__how-to-play-img,
+.piko-char-select__lang-bg-img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.piko-char-select__lang-hit {
+  position: absolute;
+  top: 50%;
+  height: 33%;
+  width: 29.5%;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.piko-char-select__lang-hit--en {
+  left: 17%;
+}
+
+.piko-char-select__lang-hit--ar {
+  left: 55.5%;
+}
+
+.piko-char-select__lang-hit:hover,
+.piko-char-select__lang-hit:focus-visible {
+  background: rgba(89, 187, 233, 0.1);
+}
+
+.piko-char-select__bubble-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(8px, 1.5vh, 18px);
+  box-sizing: border-box;
+  animation: pikoWelcomeFadeIn 220ms ease forwards;
+}
+
+.piko-char-select__how-title-svg {
+  width: clamp(190px, 24vw, 290px);
+  height: auto;
+  margin-bottom: clamp(2px, 0.5vh, 6px);
+  overflow: visible;
+}
+
+.piko-char-select__bubble-title {
+  margin: 0 0 clamp(4px, 0.8vh, 8px);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  font-weight: 800;
+  color: #287fa8;
+}
+
+.piko-char-select__bubble-subtitle {
+  margin: 0 0 clamp(8px, 1.4vh, 14px);
+  font-size: clamp(0.78rem, 1.05vw, 0.96rem);
+  font-weight: 700;
+  color: #287fa8;
+}
+
+.piko-char-select__how-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1vw, 16px);
+  width: 96%;
+  margin-top: clamp(2px, 0.6vh, 8px);
+}
+
+.piko-char-select__how-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.8vh, 8px);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(0.7rem, 0.92vw, 0.9rem);
+  font-weight: 800;
+  color: #287fa8;
+  line-height: 1.22;
+}
+
+.piko-char-select__how-icon {
+  width: clamp(38px, 4.4vw, 60px);
+  height: clamp(34px, 3.9vw, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.piko-char-select__how-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Language chooser inside speech bubble (matching Video 35.5s) */
+.piko-char-select__lang-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 1.8vw, 22px);
+}
+
+.piko-char-select__lang-card {
+  position: relative;
+  width: clamp(86px, 9.2vw, 118px);
+  height: clamp(62px, 6.8vh, 82px);
+  border-radius: 16px;
+  border: 2.5px solid #53aceb;
+  background: #ffffff;
+  color: #2e79b7;
+  font-family: 'Nunito', sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.piko-char-select__lang-card:hover {
+  transform: translateY(-2px);
+}
+
+.piko-char-select__lang-card--selected {
+  background: #53aceb;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(45, 118, 178, 0.24);
+}
+
+.piko-char-select__lang-check {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.piko-char-select__lang-letter {
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.piko-char-select__lang-name {
+  font-size: clamp(0.75rem, 0.95vw, 0.9rem);
+  font-weight: 800;
+}
+
+/* Large Blue Start / Got it / Done Button matching Figma Selection colors (#FFFFFF, #49A3CE, #59BBE9) & start-btn.png */
+.piko-char-select__start-btn {
+  appearance: none;
+  position: relative;
+  background: #59bbe9;
+  color: #ffffff;
+  border: clamp(4.5px, 0.5vw, 6.5px) solid #ffffff;
+  border-radius: 999px;
+  min-width: clamp(200px, 22vw, 316px);
+  height: clamp(56px, 8.2vh, 84px);
+  padding: 0 clamp(26px, 3.2vw, 46px);
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.45rem, 2.4vw, 2.25rem);
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.3vw, 18px);
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 clamp(4px, 0.42vw, 5.5px) #49a3ce,
+    0 8px 20px rgba(29, 78, 124, 0.16);
+  transition:
+    transform 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease,
+    box-shadow 210ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 210ms ease;
+}
+
+.piko-char-select__start-btn--image {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 0;
+  height: auto;
+  filter: drop-shadow(0 8px 20px rgba(29, 78, 124, 0.16));
+}
+
+.piko-char-select__start-btn-img {
+  width: clamp(210px, 23vw, 326px);
+  height: auto;
+  display: block;
+}
+
+.piko-char-select__start-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  background: #4cb0e0;
+  box-shadow:
+    inset 0 0 0 clamp(4px, 0.42vw, 5.5px) #3f96bf,
+    0 12px 26px rgba(29, 78, 124, 0.24);
+}
+
+.piko-char-select__start-btn--image:hover:not(:disabled) {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 12px 26px rgba(29, 78, 124, 0.24));
+}
+
+.piko-char-select__start-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.piko-char-select__start-btn:disabled {
+  background: #b0c7d9;
+  color: #eef4f8;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.piko-char-select__start-btn:focus-visible {
+  outline: 4px solid #1e4e79;
+  outline-offset: 4px;
+}
+
+.piko-char-select__start-arrow {
+  width: clamp(22px, 2.2vw, 32px);
+  height: auto;
+  display: block;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-char-select__start-btn:hover:not(:disabled) .piko-char-select__start-arrow {
+  transform: translateX(4px);
+}
+
+/* ---- Right Column: Large Hero Character + Bottom 5-Thumbnail Strip ---- */
+.piko-char-select__right {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 3;
+}
+
+/* Large Selected Character Display — Smooth Figma Smart Animate Transition */
+.piko-char-select__hero-stage {
+  position: absolute;
+  inset: 0;
+  bottom: var(--char-hero-bottom, 0%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  overflow: visible;
+  transform-origin: center bottom;
+  transform: translateX(0%) rotate(0deg);
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    bottom 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* When Help (?) or Language (EN) is pressed: smoothly leans right while Piko's eyes turn left toward the card! */
+.piko-char-select__hero-stage--overlay {
+  bottom: 0 !important;
+  transform: translateX(10%) rotate(4.2deg);
+}
+
+/* 3-Layer Smart Animate Eye-Turn Rig for Piko (eye whites + gliding pupils + crisp face mask) */
+.piko-char-select__piko-rig {
+  position: relative;
+  height: var(--char-hero-height, clamp(410px, 83.2vh, 860px));
+  aspect-ratio: 445 / 841;
+  max-width: 96%;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(25, 52, 68, 0.14));
+  animation: pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.piko-char-select__piko-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  pointer-events: none;
+}
+
+.piko-char-select__piko-layer--whites {
+  z-index: 1;
+}
+
+.piko-char-select__piko-layer--pupils {
+  z-index: 2;
+  transform: translate3d(0%, 0%, 0);
+  will-change: transform;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-char-select__piko-layer--pupils-left {
+  transform: translate3d(-3.2%, 0.65%, 0);
+}
+
+.piko-char-select__piko-layer--face {
+  position: relative;
+  z-index: 3;
+  height: 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+  filter: none !important;
+  animation: none !important;
+}
+
+.piko-char-select__hero-img {
+  height: var(--char-hero-height, clamp(500px, 115vh, 1180px));
+  max-width: 96%;
+  width: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(25, 52, 68, 0.14));
+  animation: pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), height 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-char-select__hero-img--overlay {
+  height: clamp(410px, 83.2vh, 860px);
+  transform-origin: center bottom;
+}
+
+/* Horizontal Strip of 5 Character Thumbnails (Matching media_1795119424769_ef9c577e.png 1:1!) */
+.piko-char-select__strip-wrap {
+  position: relative;
+  z-index: 6;
+  margin-bottom: clamp(44px, 7.6vh, 80px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-char-select__strip-wrap--hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+
+.piko-char-select__strip {
+  background: rgba(254, 250, 242, 0.88);
+  border-radius: 999px;
+  padding: clamp(5px, 0.8vh, 8px) clamp(16px, 2vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.35vw, 18px);
+  box-shadow: none;
+}
+
+.piko-char-select__thumb-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Individual Circular Character Thumbnail Button — Transparent when unselected (Matching media_1795119424769_ef9c577e.png!) */
+.piko-char-select__card {
+  appearance: none;
+  position: relative;
+  width: clamp(58px, 6.2vw, 84px);
+  height: clamp(58px, 6.2vw, 84px);
+  border-radius: 50%;
+  background: transparent;
+  border: 4.5px solid transparent;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  transform: translateY(0) scale(1);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms ease;
+}
+
+/* Hover: gentle lift */
+.piko-char-select__card:hover:not(.piko-char-select__card--selected) {
+  transform: translateY(-2px);
+}
+
+/* Selection: solid #52B8E8 sky-blue ring (Matching media_1795119424769_ef9c577e.png 1:1!) */
+.piko-char-select__card--selected {
+  background: transparent;
+  border: 4.5px solid #52b8e8;
+  box-shadow: none;
+  transform: none;
+}
+
+.piko-char-select__card--selected:hover {
+  transform: translateY(-1px);
+}
+
+.piko-char-select__card:focus-visible {
+  outline: 3px solid #1e4e79;
+  outline-offset: 3px;
+}
+
+/* Head-and-shoulders crop inside circular thumbnail (Matching media_1795119424769_ef9c577e.png!) */
+.piko-char-select__thumb-img {
+  width: 92%;
+  height: var(--char-thumb-height, 132%);
+  object-fit: contain;
+  object-position: center top;
+  transform: translateY(var(--char-thumb-offset-y, 4%));
+  display: block;
+  pointer-events: none;
+}
+
+/* Small Warm-Cream Name Label Pill directly beneath the selected character's thumbnail (Matching media_1795119424769_ef9c577e.png!) */
+.piko-char-select__name-pill {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fefbf3;
+  color: #287fa8;
+  font-family: 'Baloo Bhaijaan 2', 'Baloo 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(0.88rem, 1.08vw, 1.05rem);
+  font-weight: 800;
+  line-height: 1;
+  min-width: clamp(72px, 6.8vw, 92px);
+  text-align: center;
+  padding: 6px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: none;
+  pointer-events: none;
+  animation: pikoNamePillIn 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ---- Bottom-Left Footer (Matching Figma Video) ---- */
+.piko-char-select__footer-bar {
+  position: absolute;
+  left: clamp(20px, 4.2vw, 60px);
+  bottom: clamp(10px, 1.8vh, 22px);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Baloo Bhaijaan 2', 'Nunito', sans-serif;
+  font-size: clamp(0.68rem, 0.82vw, 0.82rem);
+  font-weight: 600;
+  color: rgba(112, 102, 86, 0.72);
+  pointer-events: none;
+}
+
+.piko-char-select__footer-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Visually hidden helper for screen readers */
+.piko-char-select__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes pikoWelcomeFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pikoHeroCrossfadeIn {
+  from {
+    opacity: 0.25;
+    transform: translateY(8px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pikoNamePillIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* ---- Responsive Layout for Tablet & Mobile ---- */
+@media (max-width: 900px) {
+  .piko-char-select__stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 8px 16px 0;
+  }
+
+  .piko-char-select__left {
+    justify-self: center;
+    margin-right: 0;
+    padding-left: 0;
+    padding-bottom: 0;
+    gap: 10px;
+  }
+
+  .piko-char-select__bubble-wrap {
+    width: clamp(230px, 50vw, 340px);
+  }
+
+  .piko-char-select__start-btn {
+    height: 50px;
+    min-width: 180px;
+    font-size: 1.25rem;
+  }
+
+  .piko-char-select__hero-stage {
+    bottom: 0%;
+  }
+
+  .piko-char-select__hero-img,
+  .piko-char-select__piko-rig {
+    height: clamp(260px, 52vh, 460px);
+  }
+
+  .piko-char-select__strip-wrap {
+    margin-bottom: 36px;
+  }
+}
+
+@media (max-width: 540px) {
+  .piko-char-select__topbar {
+    padding: 12px 16px 0;
+  }
+
+  .piko-char-select__logo-svg {
+    width: 80px;
+  }
+
+  .piko-char-select__icon-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 0.76rem;
+    border-width: 2px;
+  }
+
+  .piko-char-select__parent-btn {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.78rem;
+    border-width: 2px;
+  }
+
+  .piko-char-select__strip {
+    padding: 6px 10px;
+    gap: 7px;
+  }
+
+  .piko-char-select__card {
+    width: 44px;
+    height: 44px;
+  }
+
+  .piko-char-select__footer-bar {
+    left: 16px;
+    bottom: 6px;
+    font-size: 0.66rem;
+  }
+}
+
+/* ---- Reduced Motion Support ---- */
+@media (prefers-reduced-motion: reduce) {
+  .piko-char-select,
+  .piko-char-select__bubble-wrap,
+  .piko-char-select__hero-stage,
+  .piko-char-select__hero-img,
+  .piko-char-select__name-pill {
+    animation: none;
+  }
+
+  .piko-char-select__icon-btn,
+  .piko-char-select__parent-btn,
+  .piko-char-select__start-btn,
+  .piko-char-select__start-arrow,
+  .piko-char-select__card,
+  .piko-char-select__card--selected {
+    transition: none;
+  }
+}

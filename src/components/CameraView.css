@@ -1,3 +1,8 @@
+/* =============================================
+   CameraView.css — Square Webcam Frame + Vertical Thermometer
+   Matching Figma Wireframes 30-35 & Video Prototype (127.5s–140s)
+   ============================================= */
+
 .camera-view {
   width: 100%;
   display: flex;
@@ -5,14 +10,25 @@
   align-items: center;
 }
 
+.camera-stage-row {
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 24px);
+}
+
 .camera-container {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 30px;
+  flex: 0 0 auto;
+  width: clamp(240px, 27.5vw, 370px);
+  aspect-ratio: 1.06 / 1;
+  border-radius: 26px;
   overflow: hidden;
-  background: #1a1a2e;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  background: linear-gradient(145deg, #2b3a4a 0%, #1e2936 100%);
+  box-shadow:
+    0 0 24px rgba(186, 236, 146, 0.78),
+    0 12px 28px rgba(15, 38, 64, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,6 +38,8 @@
   position: relative;
   width: 100%;
   height: 100%;
+  border-radius: 26px;
+  overflow: hidden;
 }
 
 .camera-video {
@@ -30,8 +48,8 @@
   object-fit: cover;
   display: block;
   transform: scaleX(-1);
-  border-radius: 30px;
-  transition: opacity 0.5s ease;
+  border-radius: 26px;
+  transition: opacity 0.4s ease;
 }
 
 .camera-video.visible {
@@ -48,11 +66,38 @@
   left: 0;
   right: 0;
   bottom: 0;
-  border: 4px solid #74B9FF;
-  border-radius: 20px;
+  border: 5px solid #d5f2be;
+  border-radius: 26px;
   pointer-events: none;
-  transition: all 0.4s ease;
-  z-index: 2;
+  transition: all 0.35s ease;
+  z-index: 25;
+}
+
+/* Top-Left "Camera On" Pill Badge Matching Wireframes 30 & 32 */
+.camera-status-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #fcfbf5;
+  color: #55606e;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(15, 38, 64, 0.12);
+  pointer-events: none;
+}
+
+.camera-status-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #52c45a;
 }
 
 .camera-face-guide {
@@ -65,53 +110,51 @@
   justify-content: center;
   align-items: center;
   pointer-events: none;
-  padding: 20px;
+  padding: 18px;
   z-index: 3;
 }
 
 .camera-face-guide.countdown-mode {
-  z-index: 2001; /* Stay above the countdown blur */
+  z-index: 12;
 }
 
 .camera-face-guide.countdown-mode .face-guide-image {
-  opacity: 0.9;
-  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
-  transform: scale(1.05);
+  opacity: 0.55;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+  transform: scale(1.02);
 }
 
 .face-guide-image {
-  width: 90%;
-  max-width: 380px;
+  width: 78%;
+  max-width: 260px;
   height: auto;
-  opacity: 0.5;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  opacity: 0.36;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   animation: silhouetteBreath 3s ease-in-out infinite;
 }
 
 @keyframes silhouetteBreath {
-
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.4;
+    opacity: 0.32;
   }
-
   50% {
-    transform: scale(1.05);
-    opacity: 0.7;
+    transform: scale(1.03);
+    opacity: 0.52;
   }
 }
 
 .detected-emotion-label {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  padding: 8px 15px;
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 14px;
+  top: 12px;
+  right: 12px;
+  padding: 5px 12px;
+  background: rgba(15, 38, 64, 0.72);
+  color: #ffffff;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.78rem;
   z-index: 10;
   backdrop-filter: blur(5px);
 }
@@ -124,45 +167,197 @@
   bottom: 0;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 18px;
+  background: rgba(26, 36, 51, 0.38);
+  color: #ffffff;
+  z-index: 8;
+  font-weight: 700;
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+.camera-error-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: #1a1a2e;
-  color: white;
-  z-index: 10;
+  padding: 18px;
+  text-align: center;
+  background: rgba(20, 32, 48, 0.96);
+  color: #ffffff;
+  z-index: 15;
+}
+
+.camera-error-icon {
+  margin-bottom: 6px;
+}
+
+.camera-error-title {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.camera-error-message {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: #dbe7f3;
+  max-width: 250px;
+}
+
+.camera-retry-btn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: #4aa8f0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.camera-retry-btn:hover,
+.camera-retry-btn:focus-visible {
+  background: #2f94e3;
+  transform: translateY(-1px);
+}
+
+/* Figma Vertical Emotion / Progress Thermometer — Smooth Continuous Liquid Fill + Exact Figma 100% Full Bar */
+.piko-vertical-meter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: stretch;
+  width: clamp(48px, 4.5vw, 62px);
+  flex-shrink: 0;
+}
+
+.piko-vertical-meter__shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.piko-vertical-meter__track {
+  position: relative;
+  width: 71.5%;
+  flex: 1;
+  min-height: 180px;
+  background: #ffffff;
+  border: 3.5px solid #ffffff;
+  border-radius: 999px;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-shadow: 0 6px 18px rgba(15, 38, 64, 0.08);
+  transition: opacity 0.22s ease;
+}
+
+.piko-vertical-meter__track--hidden,
+.piko-vertical-meter__pct--hidden {
+  opacity: 0;
+}
+
+.piko-vertical-meter__segments {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  pointer-events: none;
+}
+
+.piko-vertical-meter__seg-line {
+  width: 100%;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.piko-vertical-meter__fill {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border-radius: 999px;
+  will-change: height;
+  transition:
+    height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.34s ease;
+}
+
+.piko-vertical-meter__pct {
+  width: 100%;
+  text-align: center;
+  padding: 2px 0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #5c6370;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(0.75rem, 0.95vw, 0.88rem);
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(15, 38, 64, 0.08);
+  transition: opacity 0.22s ease;
+}
+
+.piko-vertical-meter__full-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+  user-select: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-vertical-meter__full-art--visible {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .match-progress-container {
   width: 100%;
-  margin-top: 15px;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-right: clamp(56px, 5.4vw, 74px);
 }
 
 .match-progress-text {
-  font-weight: bold;
-  margin-bottom: 8px;
-  color: #4A5568;
-}
-
-.match-progress-bar-bg {
-  width: 100%;
-  height: 12px;
-  background: #EDF2F7;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.match-progress-bar-fill {
-  height: 100%;
-  transition: width 0.3s ease, background-color 0.3s ease;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 1.55vw, 1.38rem);
+  color: #55606e;
 }
 
 .spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(255, 255, 255, 0.1);
-  border-left-color: #74B9FF;
+  width: 36px;
+  height: 36px;
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-left-color: #4aa8f0;
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin-bottom: 10px;
@@ -171,5 +366,12 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-guide-image,
+  .spinner {
+    animation: none;
   }
 }

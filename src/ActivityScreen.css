@@ -1,386 +1,968 @@
-/* ActivityScreen.css - RESTORED CLEAN VERSION */
+/* PIKO Phase 3 — Level 1 (Playroom) & Level 2 (Garden) Gameplay Styles
+   Based on Figma Wireframes 30-38 & Video Prototype (125s–142s)
+   Adaptive Single-Page Full-Viewport Layout */
 
-.activity-screen {
-  padding: 0;
-  justify-content: flex-start;
-  align-items: stretch;
+.piko-gameplay-screen {
   position: relative;
-  overflow-x: hidden;
-}
-
-/* ==================== HEADER ==================== */
-.activity-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 20px;
-  background: white;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.back-btn {
-  background: #f0f4f8;
-  border: 2px solid #E2E8F0;
-  border-radius: 12px;
-  padding: 8px 14px;
-  font-family: 'Nunito', sans-serif;
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: #666;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.back-btn:hover { border-color: #4ECDC4; color: #4ECDC4; }
-
-.header-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.header-name { 
-  font-weight: 800; 
-  font-size: 1.1rem; 
-  color: #2D3748; 
-  margin: 0;
-}
-
-.header-level {
-  font-size: 0.85rem; 
-  color: #4ECDC4; 
-  font-weight: 700;
-  background: #f0f4f8; 
-  padding: 4px 12px; 
-  border-radius: 20px;
-}
-
-.header-stars { 
-  font-size: 1.4rem; 
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 100px;
-  justify-content: flex-end;
-}
-
-.stars-count { 
-  font-size: 0.9rem; 
-  font-weight: 800; 
-  color: #FFA502; 
-  background: #FFF9E6;
-  padding: 2px 8px;
-  border-radius: 10px;
-  margin-left: 5px;
-}
-
-/* ==================== STEP CONTAINERS ==================== */
-.step-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 20px;
-  max-width: 900px;
-  margin: 0 auto;
-  width: 100%;
-}
-
-.play-area {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 30px;
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-  align-items: center;
-}
-
-.step-instruction {
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #2D3748;
-  text-align: center;
-  margin-bottom: 5px;
-  line-height: 1.2;
-}
-
-.step-hint {
-  font-size: 0.9rem;
-  color: #718096;
-  font-weight: 600;
-  text-align: center;
-  margin: 0 0 15px;
-  background: #f7fafc;
-  padding: 6px 15px;
-  border-radius: 12px;
-  border-left: 4px solid #4ECDC4;
-}
-
-/* ==================== CHARACTER CARD ==================== */
-.character-reference {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  height: 100%;
-}
-
-.character-card {
-  background: #f8fafc;
-  border: 4px solid #74B9FF;
-  border-radius: 30px;
-  padding: 20px;
-  text-align: center;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 15px 35px rgba(0,0,0,0.08);
-  height: 100%;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-.character-emoji {
-  font-size: 80px;
-  margin-bottom: 15px;
-  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.character-name {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #2D3436;
-  margin-bottom: 10px;
-}
-
-.character-status {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #636E72;
-  background: #f1f2f6;
-  padding: 8px 20px;
-  border-radius: 20px;
-  display: inline-block;
-}
-
-.character-status--holding {
-  background: #E8F5E9;
-  color: #2E7D32;
-}
-
-/* ==================== CAMERA AREA ==================== */
-.camera-area { 
-  flex: 1.1; 
-  min-width: 0; 
-  position: relative;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.camera-bottom-text {
-  display: none; /* Removed as requested */
-}
-
-/* ==================== CELEBRATION & END SCREENS ==================== */
-.celebration-container, .end-container {
-  text-align: center;
-  justify-content: center;
-  min-height: 60vh;
-}
-
-.celebration-emoji-bounce {
-  font-size: 8rem;
-  margin-bottom: 20px;
-  animation: bounce 1s infinite alternate cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.celebration-title, .end-title {
-  font-size: 2.2rem;
-  font-weight: 900;
-  color: #2D3436;
-  margin-bottom: 10px;
-}
-
-.celebration-text, .end-text {
-  font-size: 1.2rem;
-  color: #636E72;
-  margin-bottom: 25px;
-}
-
-.end-buttons {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.play-again-btn {
-  background: linear-gradient(135deg, #4ECDC4 0%, #45B7AF 100%) !important;
-  box-shadow: 0 10px 25px rgba(78, 205, 196, 0.3) !important;
-}
-
-.play-again-btn:hover {
-  box-shadow: 0 15px 35px rgba(78, 205, 196, 0.4) !important;
-}
-
-/* ==================== BUTTONS ==================== */
-.next-btn, .finish-btn {
-  background: linear-gradient(135deg, #FF9F43 0%, #FF6B6B 100%);
-  color: white;
-  border: none;
-  padding: 18px 45px;
-  font-size: 1.5rem;
-  font-weight: 800;
-  border-radius: 50px;
-  cursor: pointer;
-  box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.next-btn:hover, .finish-btn:hover {
-  transform: translateY(-5px) scale(1.05);
-  box-shadow: 0 15px 35px rgba(255, 107, 107, 0.4);
-}
-
-.next-btn:active, .finish-btn:active {
-  transform: scale(0.98);
-}
-
-/* ==================== MISC ==================== */
-.end-trophy {
-  font-size: 6rem;
-  margin-bottom: 15px;
-}
-
-.end-stars {
-  font-size: 1.8rem;
-  margin-bottom: 25px;
-  letter-spacing: 3px;
-}
-
-/* ==================== CONFETTI & PROGRESS ==================== */
-.confetti-container {
-  position: fixed;
-  top: 0;
-  left: 0;
   width: 100vw;
   height: 100vh;
-  pointer-events: none;
-  z-index: 9999;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(12px, 2.2vh, 24px) clamp(18px, 3.2vw, 44px);
+  box-sizing: border-box;
+  font-family: 'Nunito', 'Fredoka', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #16324f;
+  user-select: none;
+  animation: pikoGameplayStageIn 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.confetti-particle {
-  position: absolute;
-  top: -20px;
-  width: var(--particle-size);
-  height: var(--particle-size);
-  background-color: var(--particle-color);
-  opacity: 0.8;
-  transform: rotate(var(--particle-rotation));
-  animation: fall var(--fall-duration) linear var(--fall-delay) forwards;
-}
-
-.confetti-circle { border-radius: 50%; }
-.confetti-square { border-radius: 2px; }
-.confetti-triangle {
-  width: 0; height: 0;
-  background-color: transparent !important;
-  border-left: calc(var(--particle-size) / 2) solid transparent;
-  border-right: calc(var(--particle-size) / 2) solid transparent;
-  border-bottom: var(--particle-size) solid var(--particle-color);
-}
-.confetti-star {
-  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-}
-
-.confetti-big-star {
-  position: absolute;
-  top: -100px;
-  font-size: 3rem;
-  animation: starFall 2s ease-out var(--star-delay) forwards;
-  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.5));
-}
-
-@keyframes fall {
+@keyframes pikoGameplayStageIn {
+  from {
+    opacity: 0.94;
+    transform: scale(0.955);
+  }
   to {
-    transform: translateY(110vh) translateX(var(--particle-drift)) rotate(720deg);
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-@keyframes starFall {
-  0% { transform: translateY(0) scale(0) rotate(0deg); opacity: 0; }
-  50% { transform: translateY(50vh) scale(1.5) rotate(180deg); opacity: 1; }
-  100% { transform: translateY(110vh) scale(1) rotate(360deg); opacity: 0; }
+.piko-gameplay-screen--level-1 {
+  background-color: #d7ebd9;
 }
 
-/* Progress Container Fix */
-.progress-container {
+.piko-gameplay-screen--level-2 {
+  background-color: #cde6f9;
+}
+
+/* Full-Viewport Original Figma Scene Background (#25 or #28) */
+.piko-gameplay-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.piko-gameplay-bg__img {
   width: 100%;
-  max-width: 350px;
-  margin: 5px auto 10px !important;
-  background: white;
-  padding: 8px 15px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  height: 100%;
+  object-fit: fill;
+  display: block;
 }
 
-.progress-bar-bg {
-  height: 12px !important;
-  background: #EDF2F7 !important;
-  border-radius: 10px !important;
+/* Original Figma Celebration Confetti Artwork (#14) — Drops Down Smoothly Twice (2 Waves)! */
+.piko-original-confetti-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
 }
 
-.progress-bar-fill {
-  background: linear-gradient(90deg, #4ECDC4, #45B7AF) !important;
-  border-radius: 10px !important;
+.piko-original-confetti-img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(1440px, 100vw);
+  height: auto;
+  display: block;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-@keyframes bounce {
-  from { transform: translateY(0); }
-  to { transform: translateY(-20px); }
+.piko-original-confetti-img--wave-1 {
+  animation: pikoOriginalConfettiDropWave 3.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+    0s 1 forwards;
 }
 
-.loading-screen {
+.piko-original-confetti-img--wave-2 {
+  animation: pikoOriginalConfettiDropWave 3.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)
+    2.2s 1 forwards;
+}
+
+@keyframes pikoOriginalConfettiDropWave {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -102%, 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, 102%, 0);
+  }
+}
+
+/* Top Header Bar — Pinned to exact top-left corner aligned with bottom-left Back button */
+.piko-gameplay-topbar {
+  position: fixed;
+  top: clamp(18px, 3vh, 34px);
+  left: clamp(22px, 3.8vw, 54px);
+  right: clamp(22px, 3.8vw, 54px);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.piko-gameplay-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 12px);
+  pointer-events: auto;
+}
+
+/* Keep non-Figma header/progress/footer chrome visually hidden so Intro & Gameplay match
+   media_1794608746876_624fdf44.jpg & media_1794608753556_8e78122f.jpg 1:1 while preserving DOM nodes */
+.piko-gameplay-topbar__center,
+.piko-gameplay-topbar__right,
+.piko-gameplay-progress-wrap,
+.piko-intro-card__title-sub,
+.piko-intro-card__footer,
+.piko-character-panel__footer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.piko-gameplay-logo {
+  height: clamp(38px, 5.4vh, 56px);
+  width: auto;
+  object-fit: contain;
+}
+
+/* Bottom-Left Circular Blue Back Arrow Button (Original Figma Asset) */
+.piko-gameplay-back-circle {
+  position: fixed;
+  left: clamp(22px, 3.8vw, 54px);
+  bottom: clamp(20px, 3.5vh, 42px);
+  z-index: 25;
+  width: clamp(54px, 7.2vh, 74px);
+  height: clamp(54px, 7.2vh, 74px);
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 14px rgba(18, 68, 108, 0.22));
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.piko-gameplay-back-circle:hover,
+.piko-gameplay-back-circle:focus-visible {
+  transform: translateY(-2px) scale(1.05);
+  filter: drop-shadow(0 8px 18px rgba(18, 68, 108, 0.3));
+}
+
+.piko-gameplay-back-btn__img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+.piko-gameplay-level-pill,
+.piko-gameplay-round-pill {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid rgba(74, 168, 240, 0.35);
+  color: #16324f;
+  font-weight: 800;
+  font-size: clamp(0.78rem, 1vw, 0.9rem);
+  box-shadow: 0 4px 10px rgba(15, 38, 64, 0.08);
+}
+
+.piko-gameplay-stars-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #ffd54f;
+  color: #16324f;
+  font-weight: 900;
+  font-size: clamp(0.8rem, 1vw, 0.92rem);
+  box-shadow: 0 4px 10px rgba(15, 38, 64, 0.1);
+}
+
+.piko-gameplay-icon-btn {
+  width: clamp(36px, 4.2vh, 42px);
+  height: clamp(36px, 4.2vh, 42px);
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  background: #4aa8f0;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(15, 38, 64, 0.14);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.piko-gameplay-icon-btn:hover,
+.piko-gameplay-icon-btn:focus-visible {
+  background: #2f93e0;
+  transform: translateY(-2px);
+}
+
+.piko-gameplay-parent-btn {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 2.5px solid #ffffff;
+  background: #4aa8f0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(0.78rem, 0.95vw, 0.88rem);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(15, 38, 64, 0.14);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.piko-gameplay-parent-btn:hover,
+.piko-gameplay-parent-btn:focus-visible {
+  background: #2f93e0;
+  transform: translateY(-2px);
+}
+
+.piko-gameplay-progress-wrap {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 640px;
+  margin-bottom: clamp(4px, 0.8vh, 8px);
+  flex-shrink: 0;
+}
+
+/* ===== STEP 0: STORY INTRODUCTION PANEL (Wireframe 36 & Wireframe 38) ===== */
+.piko-intro-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.piko-intro-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.piko-intro-card__header {
+  margin-bottom: clamp(14px, 2.6vh, 26px);
+}
+
+.piko-intro-card__question {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.6rem, 2.85vw, 2.38rem);
+  font-weight: 800;
+  color: #55606e;
+  letter-spacing: -0.01em;
+}
+
+.piko-intro-card__title-sub {
+  margin: 0;
+  font-size: clamp(0.84rem, 1.1vw, 0.98rem);
+  font-weight: 800;
+  color: #416180;
+}
+
+.piko-intro-card__subtitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.piko-intro-card__media {
+  position: relative;
+  width: min(760px, 68vw);
+  max-height: 54vh;
+  aspect-ratio: 16 / 9;
+  border-radius: 26px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 14px 36px rgba(15, 38, 64, 0.12);
+  border: 4px solid #ffffff;
+  background: #e4f2e6;
+  margin-bottom: clamp(12px, 2vh, 20px);
+}
+
+.piko-gameplay-screen--level-2 .piko-intro-card__media {
+  background: #dceefa;
+}
+
+.piko-intro-card__sr-img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+
+.piko-intro-card__preview-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-intro-card__media:hover .piko-intro-card__preview-video {
+  transform: scale(1.02);
+}
+
+.piko-intro-card__play-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: transform 0.25s ease;
+}
+
+.piko-intro-card__play-badge svg {
+  width: clamp(104px, 15.5vh, 148px);
+  height: clamp(104px, 15.5vh, 148px);
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.14));
+  transition: transform 0.25s ease;
+}
+
+.piko-intro-card__media:hover .piko-intro-card__play-badge svg {
+  transform: scale(1.09);
+}
+
+/* Full-Screen Story Video Overlay (Smooth GPU FLIP Zoom-In from Intro Card to 100vw x 100vh) */
+.piko-fullscreen-video-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(13, 22, 32, 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: background-color 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-fullscreen-video-overlay--expanded {
+  background: rgba(13, 22, 32, 1);
+}
+
+.piko-fullscreen-video-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 36px;
+  transform: translate3d(
+      var(--zoom-start-x, 0px),
+      var(--zoom-start-y, 0px),
+      0
+    )
+    scale(var(--zoom-start-scale, 0.52));
+  will-change: transform, border-radius;
+  transition:
+    transform 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.piko-fullscreen-video-stage--expanded {
+  transform: translate3d(0, 0, 0) scale(1);
+  border-radius: 0;
+}
+
+.piko-fullscreen-video-player {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.piko-fullscreen-video-fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.piko-fullscreen-video-fallback__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: pikoStoryKenBurns 3.6s ease-out forwards;
+}
+
+@keyframes pikoStoryKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.piko-fullscreen-video-fallback__progress {
+  position: absolute;
+  left: clamp(24px, 5vw, 64px);
+  right: clamp(24px, 5vw, 64px);
+  bottom: clamp(20px, 3.5vh, 36px);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32);
+  overflow: hidden;
+}
+
+.piko-fullscreen-video-fallback__bar {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: #59bbe9;
+  transform-origin: left center;
+  animation: pikoStoryVideoBar 3.6s linear forwards;
+}
+
+@keyframes pikoStoryVideoBar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.piko-fullscreen-video-skip-btn {
+  position: absolute;
+  top: clamp(18px, 3vh, 32px);
+  right: clamp(20px, 3.5vw, 44px);
+  z-index: 125;
+  padding: 9px 22px;
+  border-radius: 999px;
+  border: 3px solid #fcfbf5;
+  background: #59bbe9;
+  color: #ffffff;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.piko-fullscreen-video-skip-btn:hover {
+  background: #49a3ce;
+  transform: translateY(-2px);
+}
+
+.piko-intro-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.piko-intro-character-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #ffffff;
+  color: #16324f;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(15, 38, 64, 0.1);
+}
+
+.piko-intro-character-chip__img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  background: #ffffff;
+  border: 2px solid #4aa8f0;
+}
+
+/* ===== STEP 1 & 2: FIGMA GAMEPLAY STAGE (Wireframes 30 & 32) ===== */
+.piko-split-gameplay-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100vh;
-  gap: 20px;
+  margin: auto 0;
 }
 
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #4ECDC4;
+/* Floating Headline Directly Above Cards (Wireframes 30 & 32) */
+.piko-feedback-headline {
+  text-align: center;
+  margin-bottom: clamp(14px, 2.6vh, 28px);
+  padding: 4px 16px;
+  transition: transform 0.22s ease;
+}
+
+.piko-feedback-headline--success {
+  transform: scale(1.03);
+}
+
+.piko-feedback-headline__title {
+  margin: 0;
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.6rem, 2.85vw, 2.38rem);
+  font-weight: 800;
+  color: #55606e;
+  letter-spacing: -0.01em;
+}
+
+.piko-feedback-headline__subtitle {
+  margin: 6px 0 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: clamp(0.82rem, 1.05vw, 0.95rem);
+  font-weight: 800;
+  color: #2678c4;
+  display: inline-block;
+  box-shadow: 0 4px 12px rgba(15, 38, 64, 0.08);
+}
+
+/* Two Side-by-Side Equal Square Cards + Vertical Thermometer on the Right */
+.piko-split-card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(24px, 3.8vw, 52px);
+  box-sizing: border-box;
+}
+
+/* Left Panel: Selected PIKO Character Close-Up Portrait Square Card */
+.piko-character-panel {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(240px, 27.5vw, 370px);
+  aspect-ratio: 1.06 / 1;
+  background: rgba(235, 245, 251, 0.88);
+  border: 4.5px solid #fcfbf5;
+  border-radius: 26px;
+  padding: clamp(12px, 1.8vh, 18px) 14px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 28px rgba(15, 38, 64, 0.11);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.piko-gameplay-screen--level-1 .piko-character-panel {
+  background: rgba(232, 244, 232, 0.88);
+}
+
+.piko-character-panel--performing {
+  transform: translateY(-2px);
+}
+
+/* Top Inline Speaker + "I'm happy!" Prompt Inside Character Card */
+.piko-character-speech-bubble {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: transparent;
+  margin-top: 2px;
+}
+
+.piko-character-audio-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #55606e;
+}
+
+.piko-character-speech-bubble__emotion {
+  font-family: 'Baloo Bhaijaan 2', 'Fredoka', 'Nunito', sans-serif;
+  font-size: clamp(1.18rem, 1.65vw, 1.48rem);
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+/* Close-Up Portrait Frame: Crops to Character's Head & Upper Chest (First 2 Shirt Stripes) */
+.piko-character-artwork-frame {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.piko-character-artwork-img {
+  width: 58%;
+  height: auto;
+  display: block;
+  transform: translateY(3%);
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  will-change: transform;
+}
+
+.piko-character-artwork-img--hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Designer Happy Piko (Level 1) & Sad Piko (Level 2) looping character videos (580x1080 native ratio) */
+.piko-character-video {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 78%;
+  height: auto;
+  aspect-ratio: 580 / 1080;
+  display: block;
+  object-fit: contain;
+  transform: translate3d(-50%, -11%, 0);
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.08));
+  transition: opacity 0.22s ease;
+}
+
+.piko-character-video--ready {
+  position: relative;
+  left: auto;
+  transform: translate3d(0, -11%, 0);
+  opacity: 1;
+}
+
+.piko-character-panel--performing .piko-character-artwork-img {
+  transform: translateY(3%) scale(1.02);
+}
+
+.piko-character-panel__footer {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.piko-character-panel__name {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #d5e8f9;
+  font-weight: 800;
+  font-size: 0.76rem;
+  color: #16324f;
+}
+
+.piko-hint-btn {
+  pointer-events: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #cbe2f6;
+  background: rgba(255, 255, 255, 0.94);
+  color: #2678c4;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15, 38, 64, 0.08);
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.piko-hint-btn:hover,
+.piko-hint-btn:focus-visible {
+  background: #ebf5fe;
+  transform: translateY(-1px);
+}
+
+/* Right Panel: Camera Square + Vertical Thermometer + Celebration Action */
+.piko-camera-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.piko-camera-panel__viewport {
+  position: relative;
+  width: 100%;
+}
+
+.piko-round-celebration-bar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.piko-round-celebration-bar__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.piko-round-celebration-bar__info strong {
+  color: #1b5e20;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.piko-round-celebration-bar__info span {
+  color: #2e7d32;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Primary & Secondary CTA Buttons (3-Layer Concentric Border: #FFFFFF, #49A3CE, #59BBE9) */
+.piko-primary-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 3.5px solid #ffffff;
+  background: #59bbe9;
+  color: #ffffff;
+  font-family: 'Fredoka', 'Baloo 2', 'Nunito', sans-serif;
+  font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3px #49a3ce,
+    0 8px 20px rgba(43, 142, 230, 0.32);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.piko-primary-cta-btn:hover,
+.piko-primary-cta-btn:focus-visible {
+  background: #4cb0e0;
+  transform: translateY(-2px);
+}
+
+.piko-secondary-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2.5px solid #4aa8f0;
+  background: #ffffff;
+  color: #2b8ee6;
+  font-family: inherit;
+  font-size: clamp(0.88rem, 1.05vw, 0.98rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.piko-secondary-cta-btn:hover,
+.piko-secondary-cta-btn:focus-visible {
+  background: #f0f8ff;
+  transform: translateY(-2px);
+}
+
+/* ===== STEP 3: LEVEL COMPLETE SCREEN ===== */
+.piko-session-end-stage {
+  position: relative;
+  z-index: 15;
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto 0;
+}
+
+.piko-session-end-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 3px solid #ffffff;
+  border-radius: 30px;
+  padding: clamp(20px, 3vh, 28px) clamp(22px, 3vw, 32px);
+  text-align: center;
+  box-shadow: 0 20px 48px rgba(15, 38, 64, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.piko-session-end-card__hero {
+  width: clamp(110px, 16vh, 145px);
+  height: clamp(110px, 16vh, 145px);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  background: #f0f8ff;
+  border: 4px solid #4aa8f0;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  margin-bottom: 12px;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.piko-session-end-card__char-img {
+  width: 88%;
+  height: 145%;
+  object-fit: contain;
+  object-position: center top;
+  transform: translateY(3%);
 }
 
-.fade-in {
-  animation: fadeIn 0.5s ease-out forwards;
+.piko-session-end-card__title {
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 900;
+  color: #16324f;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+.piko-session-end-card__subtitle {
+  margin: 0 0 14px;
+  font-size: clamp(0.92rem, 1.15vw, 1.04rem);
+  color: #3f6080;
+  line-height: 1.45;
 }
 
-.pop-in {
-  animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+.piko-unlock-notice {
+  padding: 9px 16px;
+  border-radius: 16px;
+  background: #eefaf0;
+  border: 2px solid #81c784;
+  color: #1b5e20;
+  font-weight: 800;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
 }
 
-@keyframes popIn {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: scale(1); }
+.piko-session-end-card__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Responsive Tablet & Mobile Breakpoints */
+@media (max-width: 780px) {
+  .piko-split-card {
+    grid-template-columns: minmax(160px, 230px) minmax(190px, 270px);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .piko-split-card {
+    grid-template-columns: 1fr;
+    max-width: 300px;
+    gap: 10px;
+  }
+
+  .piko-character-panel {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piko-original-confetti-img,
+  .piko-character-panel,
+  .piko-character-artwork-img,
+  .piko-primary-cta-btn,
+  .piko-secondary-cta-btn {
+    animation: none !important;
+    transition: none !important;
+  }
 }

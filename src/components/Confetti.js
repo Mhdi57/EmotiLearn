@@ -1,16 +1,26 @@
 /**
- * Confetti.js - Pure CSS confetti celebration animation
+ * Confetti.js - Dynamic Top-to-Bottom Cascading Celebration Animation
  *
- * Shows colorful confetti particles falling from the top
- * with stars and sparkles for celebrating achievements.
+ * Renders multi-layered falling streamers, stars, and colorful confetti particles
+ * cascading smoothly from the top of the screen to the bottom with lively sway physics.
  */
 
 import React, { useEffect, useState } from 'react';
+import './Confetti.css';
 
-const CONFETTI_COLORS = ['#FFD700', '#FF6B6B', '#4ECDC4', '#A29BFE', '#FF9FF3', '#54A0FF', '#5F27CD', '#FF9800'];
-const SHAPES = ['circle', 'square', 'triangle', 'star'];
+const CONFETTI_COLORS = [
+  '#FFD700',
+  '#FF5252',
+  '#4ECDC4',
+  '#54A0FF',
+  '#FF9FF3',
+  '#FFA726',
+  '#66BB6A',
+  '#AB47BC',
+];
+const SHAPES = ['streamer', 'ribbon', 'circle', 'square', 'star'];
 
-const Confetti = ({ active, duration = 3000 }) => {
+const Confetti = ({ active, duration = 4500 }) => {
   const [particles, setParticles] = useState([]);
   const [visible, setVisible] = useState(false);
 
@@ -20,18 +30,21 @@ const Confetti = ({ active, duration = 3000 }) => {
       return;
     }
 
-    // Generate confetti particles
-    const newParticles = Array.from({ length: 60 }, (_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 0.8,
-      duration: 1.5 + Math.random() * 2,
-      size: 6 + Math.random() * 10,
-      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-      shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
-      rotation: Math.random() * 360,
-      drift: -30 + Math.random() * 60,
-    }));
+    // Generate 80 deterministic-spread falling confetti & streamer particles
+    const newParticles = Array.from({ length: 80 }, (_, i) => {
+      const shape = SHAPES[i % SHAPES.length];
+      return {
+        id: i,
+        left: (i * 1.25 + (i % 7) * 3.1) % 98 + 1,
+        delay: (i % 12) * 0.14,
+        duration: 2.1 + (i % 6) * 0.35,
+        size: shape === 'streamer' || shape === 'ribbon' ? 14 + (i % 5) * 4 : 8 + (i % 6) * 2.5,
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        shape,
+        rotation: (i * 47) % 360,
+        swayAmp: (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 10),
+      };
+    });
 
     setParticles(newParticles);
     setVisible(true);
@@ -43,11 +56,11 @@ const Confetti = ({ active, duration = 3000 }) => {
   if (!visible) return null;
 
   return (
-    <div className="confetti-container" aria-hidden="true">
+    <div className="confetti-container" aria-hidden="true" data-testid="piko-falling-confetti">
       {particles.map((p) => (
         <div
           key={p.id}
-          className={`confetti-particle confetti-${p.shape}`}
+          className={`confetti-particle confetti-particle--${p.shape}`}
           style={{
             left: `${p.left}%`,
             '--fall-delay': `${p.delay}s`,
@@ -55,19 +68,20 @@ const Confetti = ({ active, duration = 3000 }) => {
             '--particle-size': `${p.size}px`,
             '--particle-color': p.color,
             '--particle-rotation': `${p.rotation}deg`,
-            '--particle-drift': `${p.drift}px`,
+            '--particle-sway': `${p.swayAmp}px`,
           }}
         />
       ))}
 
-      {/* Big celebration stars */}
-      {[1, 2, 3, 4, 5].map((i) => (
+      {/* Cascading Golden Stars from Top to Bottom */}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
         <div
           key={`star-${i}`}
-          className="confetti-big-star"
+          className="confetti-falling-star"
           style={{
-            left: `${15 + i * 15}%`,
-            '--star-delay': `${0.2 + i * 0.15}s`,
+            left: `${10 + i * 13}%`,
+            '--star-delay': `${i * 0.18}s`,
+            '--star-dur': `${2.4 + (i % 3) * 0.4}s`,
           }}
         >
           ⭐

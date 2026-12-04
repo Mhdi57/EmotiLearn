@@ -1,0 +1,125 @@
+/* =============================================
+   Confetti.css — Top-to-Bottom Cascading Celebration Motion
+   ============================================= */
+
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
+}
+
+.confetti-particle {
+  position: absolute;
+  top: -40px;
+  width: var(--particle-size, 10px);
+  height: var(--particle-size, 10px);
+  background: var(--particle-color, #ffd700);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: pikoConfettiCascadeDown var(--fall-duration, 2.8s)
+    cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--fall-delay, 0s) infinite;
+}
+
+.confetti-particle--circle {
+  border-radius: 50%;
+}
+
+.confetti-particle--square {
+  border-radius: 3px;
+}
+
+.confetti-particle--streamer {
+  width: calc(var(--particle-size, 14px) * 0.42);
+  height: calc(var(--particle-size, 14px) * 1.9);
+  border-radius: 999px;
+}
+
+.confetti-particle--ribbon {
+  width: calc(var(--particle-size, 14px) * 0.55);
+  height: calc(var(--particle-size, 14px) * 1.45);
+  border-radius: 4px;
+}
+
+.confetti-particle--star {
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+}
+
+.confetti-falling-star {
+  position: absolute;
+  top: -50px;
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  opacity: 0;
+  filter: drop-shadow(0 4px 10px rgba(255, 193, 7, 0.45));
+  will-change: transform, opacity;
+  animation: pikoStarCascadeDown var(--star-dur, 2.6s) ease-in-out
+    var(--star-delay, 0s) infinite;
+}
+
+@keyframes pikoConfettiCascadeDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0) rotate(var(--particle-rotation, 0deg))
+      rotateX(0deg);
+  }
+  12% {
+    opacity: 0.96;
+  }
+  35% {
+    transform: translate3d(var(--particle-sway, 24px), 32vh, 0)
+      rotate(calc(var(--particle-rotation, 0deg) + 140deg)) rotateX(180deg);
+  }
+  68% {
+    transform: translate3d(calc(var(--particle-sway, 24px) * -0.8), 68vh, 0)
+      rotate(calc(var(--particle-rotation, 0deg) + 280deg)) rotateY(180deg);
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--particle-sway, 24px) * 0.5), 108vh, 0)
+      rotate(calc(var(--particle-rotation, 0deg) + 420deg)) rotateX(360deg);
+  }
+}
+
+@keyframes pikoStarCascadeDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -40px, 0) scale(0.6) rotate(-25deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(14px, 20vh, 0) scale(1.1) rotate(15deg);
+  }
+  55% {
+    opacity: 0.95;
+    transform: translate3d(-14px, 60vh, 0) scale(1) rotate(-15deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(10px, 105vh, 0) scale(0.8) rotate(25deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-particle,
+  .confetti-falling-star {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
