@@ -204,7 +204,12 @@ function App() {
       {/* Single global background music <audio> element (prevents duplicate or orphaned tracks) */}
       <audio
         id={BGM_ELEMENT_ID}
-        ref={bgmAudioRef}
+        ref={(el) => {
+          bgmAudioRef.current = el;
+          if (el) {
+            el.volume = backgroundMusic.getVolume();
+          }
+        }}
         src={BGM_SRC}
         data-piko-bgm="true"
         autoPlay

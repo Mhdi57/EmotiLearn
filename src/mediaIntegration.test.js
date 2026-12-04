@@ -254,6 +254,73 @@ describe('PIKO Final Media Integration (Videos, Character Videos & Background Mu
     expect(audio.paused).toBe(false);
   });
 
+  test('does not self-mute when rapid pointerdown + mousedown + click events fire on first user click', async () => {
+    const { MockAudio, instances } = createMockAudioConstructor();
+    global.Audio = MockAudio;
+
+    backgroundMusic.ensureAudio();
+    const audio = instances[0];
+    audio.rejectNextPlay = true;
+
+    backgroundMusic.init(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(audio.paused).toBe(true);
+
+    // Simulate async play() promises resolving after multiple rapid pointer/mouse/click events
+    const resolvers = [];
+    audio.play = () => {
+      audio.playCalls += 1;
+      return new Promise((resolve) => {
+        resolvers.push(() => {
+          audio.paused = false;
+          resolve();
+        });
+      });
+    };
+
+    fireEvent.pointerDown(window);
+    fireEvent.mouseDown(window);
+    fireEvent.click(window);
+
+    resolvers.forEach((fn) => fn());
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(audio.paused).toBe(false);
+    expect(audio.muted).toBe(false);
+  });
+
+  test('starts background music cleanly across React StrictMode double-mount (attach -> detach -> attach)', async () => {
+    const { MockAudio } = createMockAudioConstructor();
+    const audio = new MockAudio(BGM_SRC);
+
+    // Mount 1 starts an async play() that gets aborted when StrictMode unmounts
+    let rejectFirst;
+    let firstCall = true;
+    audio.play = () => {
+      audio.playCalls += 1;
+      if (firstCall) {
+        firstCall = false;
+        return new Promise((resolve, reject) => {
+          rejectFirst = reject;
+        });
+      }
+      audio.paused = false;
+      return Promise.resolve();
+    };
+
+    backgroundMusic.attachAudioElement(audio);
+    backgroundMusic.detachAudioElement(audio);
+    backgroundMusic.attachAudioElement(audio);
+
+    // Mount 1 promise rejects late with AbortError after Mount 2 already started playback
+    rejectFirst(new Error('AbortError'));
+    await new Promise((r) => setTimeout(r, 0));
+
+    expect(audio.playCalls).toBe(2);
+    expect(audio.paused).toBe(false);
+    expect(audio.muted).toBe(false);
+  });
+
   test('decodes 32-bit ARGB QuickTime Animation RLE frame pixels into RGBA output and removes faint matte haze', () => {
     // 3x1 image: 2 solid pixels of ARGB=(255, 10, 20, 30) + 1 faint noise pixel ARGB=(7, 3, 3, 3)
     const frameBytes = new Uint8Array([

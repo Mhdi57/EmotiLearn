@@ -11,14 +11,14 @@
  * - Never auto-resumes when the user has manually muted sound.
  */
 
-export const BGM_SRC = '/sounds/piko-bgm.mp3';
+export const BGM_SRC = `${process.env.PUBLIC_URL || ''}/sounds/piko-bgm.mp3`;
 export const BGM_ELEMENT_ID = 'piko-global-bgm-audio';
 // Easily adjustable moderate background music volume (0.0 to 1.0)
 export const DEFAULT_BGM_VOLUME = 0.18;
 
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
 const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';
-const USER_INTERACTION_EVENTS = ['click', 'pointerup', 'touchend', 'keydown', 'pointerdown'];
+const USER_INTERACTION_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];
 
 function stopStrayAudio(audioEl) {
   if (!audioEl) return;
@@ -39,13 +39,19 @@ class BackgroundMusicManager {
     this.unlockListenersAttached = false;
     this.isPlayingConfirmed = false;
     this.isPlayPending = false;
+    this.hasRetriedOnCanPlay = false;
     this.playRequestId = 0;
     this.handleFirstUserInteraction = this.handleFirstUserInteraction.bind(this);
     this.handleAudioPlaying = this.handleAudioPlaying.bind(this);
     this.handleAudioPause = this.handleAudioPause.bind(this);
+    this.handleAudioCanPlay = this.handleAudioCanPlay.bind(this);
   }
 
   handleAudioPlaying() {
+    if (!this.shouldBePlaying()) {
+      this.pausePreservingPosition();
+      return;
+    }
     this.isPlayingConfirmed = true;
     this.isPlayPending = false;
     this.detachUnlockListeners();
@@ -56,12 +62,28 @@ class BackgroundMusicManager {
     this.isPlayPending = false;
   }
 
+  handleAudioCanPlay() {
+    if (
+      this.hasRetriedOnCanPlay ||
+      !this.shouldBePlaying() ||
+      this.isPlayingConfirmed ||
+      this.isPlayPending
+    ) {
+      return;
+    }
+    this.hasRetriedOnCanPlay = true;
+    if (this.audio && this.audio.paused) {
+      this.tryPlay();
+    }
+  }
+
   bindAudioEvents(audioEl) {
     if (!audioEl || typeof audioEl.addEventListener !== 'function') return;
     if (audioEl.__pikoBgmBound) return;
     audioEl.__pikoBgmBound = true;
     audioEl.addEventListener('playing', this.handleAudioPlaying);
     audioEl.addEventListener('pause', this.handleAudioPause);
+    audioEl.addEventListener('canplay', this.handleAudioCanPlay);
     audioEl.addEventListener('error', () => {
       // Handle media loading errors gracefully without throwing
     });
@@ -102,6 +124,9 @@ class BackgroundMusicManager {
     }
 
     this.audio = audioEl;
+    this.isPlayPending = false;
+    this.hasRetriedOnCanPlay = false;
+    this.isPlayingConfirmed = Boolean(!audioEl.paused && !audioEl.muted && audioEl.currentTime > 0);
     this.bindAudioEvents(audioEl);
     audioEl.loop = true;
     audioEl.volume = this.volume;
@@ -123,6 +148,10 @@ class BackgroundMusicManager {
 
   detachAudioElement(audioEl) {
     if (!audioEl) return;
+    this.playRequestId += 1;
+    this.isPlayPending = false;
+    this.isPlayingConfirmed = false;
+    this.hasRetriedOnCanPlay = false;
     stopStrayAudio(audioEl);
     this.detachUnlockListeners();
     if (this.audio === audioEl) {
@@ -228,8 +257,9 @@ class BackgroundMusicManager {
       return;
     }
 
-    // Avoid spamming duplicate play() calls while a non-gesture play() is already in flight
-    if (this.isPlayPending && !fromUserGesture) {
+    // Avoid spamming overlapping play() calls while a request is already in flight
+    // (on a user gesture, only retry if the audio element is still paused)
+    if (this.isPlayPending && (!fromUserGesture || !audio.paused)) {
       return;
     }
 
@@ -245,12 +275,15 @@ class BackgroundMusicManager {
             if (requestId === this.playRequestId) {
               this.isPlayPending = false;
             }
-            // If user muted or an intro video started while play() was resolving, stop immediately
-            if (requestId !== this.playRequestId || !this.shouldBePlaying()) {
+            // If user muted or an intro video started while play() was resolving, stop immediately.
+            // IMPORTANT: Do NOT stop audio if shouldBePlaying() is still true (e.g. overlapping pointerdown + click)!
+            if (!this.shouldBePlaying()) {
               stopStrayAudio(audio);
               this.isPlayingConfirmed = false;
               return;
             }
+            audio.muted = false;
+            audio.volume = this.volume;
             this.isPlayingConfirmed = true;
             this.detachUnlockListeners();
           },
@@ -258,10 +291,12 @@ class BackgroundMusicManager {
             if (requestId === this.playRequestId) {
               this.isPlayPending = false;
             }
-            // Browser blocked autoplay until user gesture — keep capture-phase unlock listeners active
-            this.isPlayingConfirmed = false;
-            if (this.shouldBePlaying()) {
-              this.attachUnlockListeners();
+            // Only mark unconfirmed if audio is actually paused (an earlier AbortError must not cancel active playback)
+            if (audio.paused) {
+              this.isPlayingConfirmed = false;
+              if (this.shouldBePlaying()) {
+                this.attachUnlockListeners();
+              }
             }
           }
         );
@@ -272,9 +307,11 @@ class BackgroundMusicManager {
       }
     } catch (err) {
       this.isPlayPending = false;
-      this.isPlayingConfirmed = false;
-      if (this.shouldBePlaying()) {
-        this.attachUnlockListeners();
+      if (audio.paused) {
+        this.isPlayingConfirmed = false;
+        if (this.shouldBePlaying()) {
+          this.attachUnlockListeners();
+        }
       }
     }
   }
@@ -404,6 +441,7 @@ class BackgroundMusicManager {
     this.introVideoPauseCount = 0;
     this.isPlayingConfirmed = false;
     this.isPlayPending = false;
+    this.hasRetriedOnCanPlay = false;
     this.playRequestId = 0;
     this.volume = DEFAULT_BGM_VOLUME;
   }

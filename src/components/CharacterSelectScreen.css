@@ -524,10 +524,10 @@
     bottom 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* When Help (?) or Language (EN) is pressed: smoothly leans right while Piko's eyes turn left toward the card! */
+/* When Help (?) or Language (EN) is pressed: smoothly leans right while Piko's eyes turn up-left toward the card (matching Figma reference 1:1) */
 .piko-char-select__hero-stage--overlay {
   bottom: 0 !important;
-  transform: translateX(10%) rotate(4.2deg);
+  transform: translateX(10%) rotate(3.7deg);
 }
 
 /* 3-Layer Smart Animate Eye-Turn Rig for Piko (eye whites + gliding pupils + crisp face mask) */
@@ -537,8 +537,12 @@
   aspect-ratio: 445 / 841;
   max-width: 96%;
   display: block;
+  transform-origin: center bottom;
+  will-change: transform;
   filter: drop-shadow(0 12px 24px rgba(25, 52, 68, 0.14));
-  animation: pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation:
+    pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    pikoCharacterIdleBreath 4.8s ease-in-out 340ms infinite;
 }
 
 .piko-char-select__piko-layer {
@@ -564,7 +568,7 @@
 }
 
 .piko-char-select__piko-layer--pupils-left {
-  transform: translate3d(-3.35%, -0.95%, 0);
+  transform: translate3d(-2.95%, -1.78%, 0);
 }
 
 .piko-char-select__piko-layer--face {
@@ -584,8 +588,12 @@
   object-fit: contain;
   object-position: center bottom;
   display: block;
+  transform-origin: center bottom;
+  will-change: transform;
   filter: drop-shadow(0 12px 24px rgba(25, 52, 68, 0.14));
-  animation: pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation:
+    pikoHeroCrossfadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    pikoCharacterIdleBreath 4.8s ease-in-out 340ms infinite;
   transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), height 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -765,6 +773,17 @@
   }
 }
 
+/* Subtle organic idle breathing + micro-sway so Piko & all characters feel alive in place */
+@keyframes pikoCharacterIdleBreath {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0) scale(1.003, 1.006);
+  }
+}
+
 @keyframes pikoNamePillIn {
   from {
     opacity: 0;
@@ -861,6 +880,7 @@
   .piko-char-select,
   .piko-char-select__bubble-wrap,
   .piko-char-select__hero-stage,
+  .piko-char-select__piko-rig,
   .piko-char-select__hero-img,
   .piko-char-select__name-pill {
     animation: none;
