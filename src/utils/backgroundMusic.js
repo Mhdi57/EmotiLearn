@@ -18,7 +18,7 @@ export const DEFAULT_BGM_VOLUME = 0.18;
 
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
 const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';
-const USER_INTERACTION_EVENTS = ['pointerdown', 'click', 'keydown', 'touchstart'];
+const USER_INTERACTION_EVENTS = ['click', 'pointerup', 'touchend', 'keydown', 'pointerdown'];
 
 function stopStrayAudio(audioEl) {
   if (!audioEl) return;
@@ -37,8 +37,34 @@ class BackgroundMusicManager {
     this.introVideoPauseCount = 0;
     this.volume = DEFAULT_BGM_VOLUME;
     this.unlockListenersAttached = false;
+    this.isPlayingConfirmed = false;
+    this.isPlayPending = false;
     this.playRequestId = 0;
     this.handleFirstUserInteraction = this.handleFirstUserInteraction.bind(this);
+    this.handleAudioPlaying = this.handleAudioPlaying.bind(this);
+    this.handleAudioPause = this.handleAudioPause.bind(this);
+  }
+
+  handleAudioPlaying() {
+    this.isPlayingConfirmed = true;
+    this.isPlayPending = false;
+    this.detachUnlockListeners();
+  }
+
+  handleAudioPause() {
+    this.isPlayingConfirmed = false;
+    this.isPlayPending = false;
+  }
+
+  bindAudioEvents(audioEl) {
+    if (!audioEl || typeof audioEl.addEventListener !== 'function') return;
+    if (audioEl.__pikoBgmBound) return;
+    audioEl.__pikoBgmBound = true;
+    audioEl.addEventListener('playing', this.handleAudioPlaying);
+    audioEl.addEventListener('pause', this.handleAudioPause);
+    audioEl.addEventListener('error', () => {
+      // Handle media loading errors gracefully without throwing
+    });
   }
 
   getDomAudioElement() {
@@ -76,6 +102,7 @@ class BackgroundMusicManager {
     }
 
     this.audio = audioEl;
+    this.bindAudioEvents(audioEl);
     audioEl.loop = true;
     audioEl.volume = this.volume;
     audioEl.muted = !this.isSoundEnabled;
@@ -85,6 +112,8 @@ class BackgroundMusicManager {
     }
 
     if (this.shouldBePlaying()) {
+      // Attach capture-phase unlock listeners proactively so any first tap/click starts music even if autoplay is blocked
+      this.attachUnlockListeners();
       this.tryPlay();
     } else {
       this.detachUnlockListeners();
@@ -133,9 +162,7 @@ class BackgroundMusicManager {
       audio.preload = 'auto';
       audio.volume = this.volume;
       audio.muted = !this.isSoundEnabled;
-      audio.addEventListener('error', () => {
-        // Handle media loading errors gracefully without throwing
-      });
+      this.bindAudioEvents(audio);
       this.audio = audio;
       window[WINDOW_AUDIO_KEY] = audio;
       return this.audio;
@@ -152,7 +179,11 @@ class BackgroundMusicManager {
     if (this.unlockListenersAttached || typeof window === 'undefined') return;
     this.unlockListenersAttached = true;
     USER_INTERACTION_EVENTS.forEach((evt) => {
-      window.addEventListener(evt, this.handleFirstUserInteraction, { passive: true });
+      // Use capture: true so child handlers calling stopPropagation() (e.g. SplashScreen) never block audio unlock
+      window.addEventListener(evt, this.handleFirstUserInteraction, {
+        capture: true,
+        passive: true,
+      });
     });
   }
 
@@ -160,7 +191,9 @@ class BackgroundMusicManager {
     if (!this.unlockListenersAttached || typeof window === 'undefined') return;
     this.unlockListenersAttached = false;
     USER_INTERACTION_EVENTS.forEach((evt) => {
-      window.removeEventListener(evt, this.handleFirstUserInteraction);
+      window.removeEventListener(evt, this.handleFirstUserInteraction, {
+        capture: true,
+      });
     });
   }
 
@@ -173,10 +206,10 @@ class BackgroundMusicManager {
       }
     }
     if (!this.shouldBePlaying()) return;
-    this.tryPlay();
+    this.tryPlay({ fromUserGesture: true });
   }
 
-  tryPlay() {
+  tryPlay({ fromUserGesture = false } = {}) {
     if (!this.shouldBePlaying()) {
       this.pausePreservingPosition();
       return;
@@ -189,39 +222,58 @@ class BackgroundMusicManager {
     audio.volume = this.volume;
     audio.muted = false;
 
-    // Already playing — do nothing (prevents duplicate playback or unnecessary restarts)
-    if (!audio.paused) {
+    // Already genuinely playing — do nothing (prevents duplicate playback or unnecessary restarts)
+    if (!audio.paused && (this.isPlayingConfirmed || audio.currentTime > 0)) {
       this.detachUnlockListeners();
+      return;
+    }
+
+    // Avoid spamming duplicate play() calls while a non-gesture play() is already in flight
+    if (this.isPlayPending && !fromUserGesture) {
       return;
     }
 
     this.playRequestId += 1;
     const requestId = this.playRequestId;
+    this.isPlayPending = true;
 
     try {
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise.then(
           () => {
+            if (requestId === this.playRequestId) {
+              this.isPlayPending = false;
+            }
             // If user muted or an intro video started while play() was resolving, stop immediately
             if (requestId !== this.playRequestId || !this.shouldBePlaying()) {
               stopStrayAudio(audio);
+              this.isPlayingConfirmed = false;
               return;
             }
+            this.isPlayingConfirmed = true;
             this.detachUnlockListeners();
           },
           () => {
-            // Browser blocked autoplay until user gesture — wait for next valid interaction
-            if (requestId === this.playRequestId && this.shouldBePlaying()) {
+            if (requestId === this.playRequestId) {
+              this.isPlayPending = false;
+            }
+            // Browser blocked autoplay until user gesture — keep capture-phase unlock listeners active
+            this.isPlayingConfirmed = false;
+            if (this.shouldBePlaying()) {
               this.attachUnlockListeners();
             }
           }
         );
       } else {
+        this.isPlayPending = false;
+        this.isPlayingConfirmed = true;
         this.detachUnlockListeners();
       }
     } catch (err) {
-      if (requestId === this.playRequestId && this.shouldBePlaying()) {
+      this.isPlayPending = false;
+      this.isPlayingConfirmed = false;
+      if (this.shouldBePlaying()) {
         this.attachUnlockListeners();
       }
     }
@@ -230,6 +282,8 @@ class BackgroundMusicManager {
   pausePreservingPosition() {
     // Invalidate any in-flight play() promise so it cannot start audio after pause
     this.playRequestId += 1;
+    this.isPlayingConfirmed = false;
+    this.isPlayPending = false;
 
     const candidates = new Set();
     if (this.audio) candidates.add(this.audio);
@@ -348,6 +402,8 @@ class BackgroundMusicManager {
     }
     this.isSoundEnabled = true;
     this.introVideoPauseCount = 0;
+    this.isPlayingConfirmed = false;
+    this.isPlayPending = false;
     this.playRequestId = 0;
     this.volume = DEFAULT_BGM_VOLUME;
   }

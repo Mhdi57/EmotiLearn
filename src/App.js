@@ -56,6 +56,7 @@ function App() {
     colorTheme: 'blue',
   });
   const bgmAudioRef = useRef(null);
+  const bgmMountedRef = useRef(false);
 
   // Attach the single global DOM <audio> element once on mount and clean up on unmount
   useEffect(() => {
@@ -66,6 +67,7 @@ function App() {
       backgroundMusic.init(settings.soundOn !== false);
     }
     return () => {
+      bgmMountedRef.current = false;
       if (audioEl) {
         backgroundMusic.detachAudioElement(audioEl);
       }
@@ -73,6 +75,10 @@ function App() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    if (!bgmMountedRef.current) {
+      bgmMountedRef.current = true;
+      return;
+    }
     backgroundMusic.setSoundEnabled(settings.soundOn !== false);
   }, [settings.soundOn]);
 
@@ -201,6 +207,7 @@ function App() {
         ref={bgmAudioRef}
         src={BGM_SRC}
         data-piko-bgm="true"
+        autoPlay
         loop
         preload="auto"
         muted={settings.soundOn === false}

@@ -244,8 +244,12 @@ describe('PIKO Final Media Integration (Videos, Character Videos & Background Mu
     await new Promise((r) => setTimeout(r, 0));
     expect(audio.paused).toBe(true);
 
-    // First user click unlocks audio playback
-    fireEvent.click(window);
+    // First user click unlocks audio playback even if a child stops propagation (e.g. SplashScreen)
+    const childBtn = document.createElement('button');
+    childBtn.addEventListener('click', (e) => e.stopPropagation());
+    document.body.appendChild(childBtn);
+    fireEvent.click(childBtn);
+    document.body.removeChild(childBtn);
     await new Promise((r) => setTimeout(r, 0));
     expect(audio.paused).toBe(false);
   });
