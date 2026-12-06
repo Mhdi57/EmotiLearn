@@ -1,4 +1,5 @@
 import * as faceapi from 'face-api.js';
+import { preloadCelebrationSound } from './sounds';
 import pikoLogoWhite from '../assets/branding/piko-logo-white.png';
 import pikoLogoBlue from '../assets/branding/piko-logo-blue.png';
 import pikoSplashDot1 from '../assets/branding/piko-splash-dot1.png';
@@ -246,6 +247,7 @@ export function preloadWorldMapAssets() {
 
 export function preloadGameplayAssets(level = 1) {
   const isLevel2 = Number(level) === 2;
+  preloadCelebrationSound();
   return Promise.all([
     preloadFaceModels().catch(() => {}),
     preloadImage(isLevel2 ? pikoLogoBlue : pikoLogoWhite),

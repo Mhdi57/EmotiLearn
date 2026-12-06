@@ -8,7 +8,7 @@ import {
   getStoredCharacterId,
 } from './components/CharacterSelectScreen';
 import { ALL_EMOTIONS, LEVEL_EMOTIONS } from './utils/emotions';
-import { playSound } from './utils/sounds';
+import { playSound, stopCelebrationSound } from './utils/sounds';
 import backgroundMusic from './utils/backgroundMusic';
 import { saveProgress, markLevelCompleted } from './utils/api';
 import { preloadGameplayAssets } from './utils/preloader';
@@ -35,6 +35,10 @@ export const STEPS = {
 };
 
 export const ROUNDS_PER_SESSION = 1;
+const INTRO_VIDEO_AUDIO_GAIN_BY_LEVEL = {
+  1: 10.0, // +20 dB boost for quieter Level 1 story video
+  2: 7.0, // +17 dB boost for Level 2 story video
+};
 
 export const LEVEL_SCENE_CONFIG = {
   1: {
@@ -145,6 +149,60 @@ const ActivityScreen = ({
   const previewVideoReadyRef = useRef(false);
   const sceneReadyReportedRef = useRef(false);
   const bgmPausedForIntroRef = useRef(false);
+  const introAudioCtxRef = useRef(null);
+  const introAudioGainRef = useRef(null);
+  const connectedIntroVideoRef = useRef(null);
+
+  const introVideoTargetGain =
+    INTRO_VIDEO_AUDIO_GAIN_BY_LEVEL[numericLevel] || 7.0;
+
+  const ensureIntroAudioBoost = useCallback((videoEl) => {
+    if (
+      !videoEl ||
+      typeof window === 'undefined' ||
+      (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test')
+    ) {
+      return;
+    }
+    try {
+      videoEl.volume = 1;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      if (!introAudioCtxRef.current || introAudioCtxRef.current.state === 'closed') {
+        introAudioCtxRef.current = new AudioCtx();
+      }
+      const ctx = introAudioCtxRef.current;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(() => {});
+      }
+
+      if (connectedIntroVideoRef.current !== videoEl) {
+        const source = ctx.createMediaElementSource(videoEl);
+        const gainNode = ctx.createGain();
+        gainNode.gain.value = soundOnRef.current ? introVideoTargetGain : 0;
+
+        // Tight protective ceiling limiter: gives full gain boost to dialogue/music while preventing clipping
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-1.5, ctx.currentTime);
+        compressor.knee.setValueAtTime(2, ctx.currentTime);
+        compressor.ratio.setValueAtTime(18, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.002, ctx.currentTime);
+        compressor.release.setValueAtTime(0.1, ctx.currentTime);
+
+        source.connect(gainNode);
+        gainNode.connect(compressor);
+        compressor.connect(ctx.destination);
+
+        connectedIntroVideoRef.current = videoEl;
+        introAudioGainRef.current = gainNode;
+      } else if (introAudioGainRef.current) {
+        introAudioGainRef.current.gain.value = soundOnRef.current ? introVideoTargetGain : 0;
+      }
+    } catch (err) {
+      // Fall back gracefully to native <video> audio if Web Audio routing is unavailable
+    }
+  }, [introVideoTargetGain]);
 
   const reportSceneReadyIfDone = useCallback(() => {
     if (sceneReadyReportedRef.current) return;
@@ -218,6 +276,16 @@ const ActivityScreen = ({
     return () => {
       stopIntroVideoElement();
       resumeBgmAfterIntro();
+      if (introAudioCtxRef.current && introAudioCtxRef.current.state !== 'closed') {
+        try {
+          introAudioCtxRef.current.close().catch(() => {});
+        } catch (err) {
+          // Ignore AudioContext cleanup errors
+        }
+        introAudioCtxRef.current = null;
+        introAudioGainRef.current = null;
+        connectedIntroVideoRef.current = null;
+      }
       if (nextBtnTimerRef.current) {
         clearTimeout(nextBtnTimerRef.current);
       }
@@ -269,7 +337,9 @@ const ActivityScreen = ({
 
     const video = introVideoRef.current;
     if (video && !useFallbackStoryVideo) {
+      video.volume = 1;
       video.muted = !soundOnRef.current;
+      ensureIntroAudioBoost(video);
       const playPromise = video.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
@@ -292,17 +362,32 @@ const ActivityScreen = ({
   }, [
     isIntroVideoOpen,
     useFallbackStoryVideo,
+    ensureIntroAudioBoost,
     pauseBgmForIntro,
     resumeBgmAfterIntro,
     stopIntroVideoElement,
   ]);
 
-  // Keep intro video muted state synchronized if sound setting changes
+  // Keep intro video muted state & Web Audio gain synchronized if sound setting changes
   useEffect(() => {
+    const isMuted = settings?.soundOn === false;
     if (introVideoRef.current) {
-      introVideoRef.current.muted = settings?.soundOn === false;
+      introVideoRef.current.muted = isMuted;
     }
-  }, [settings?.soundOn]);
+    if (introAudioGainRef.current) {
+      introAudioGainRef.current.gain.value = isMuted ? 0 : introVideoTargetGain;
+    }
+    if (isMuted) {
+      stopCelebrationSound();
+    }
+  }, [settings?.soundOn, introVideoTargetGain]);
+
+  // Stop any playing celebration audio if user leaves the level
+  useEffect(() => {
+    return () => {
+      stopCelebrationSound();
+    };
+  }, []);
 
   const handleCountdownFinished = useCallback(() => {
     setStep(STEPS.PLAY);
@@ -420,6 +505,26 @@ const ActivityScreen = ({
       }
     }
 
+    // Warm/resume AudioContext synchronously inside user click gesture so boosted intro audio plays immediately
+    if (typeof window !== 'undefined') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!introAudioCtxRef.current || introAudioCtxRef.current.state === 'closed') {
+            introAudioCtxRef.current = new AudioCtx();
+          }
+          if (
+            introAudioCtxRef.current.state === 'suspended' &&
+            typeof introAudioCtxRef.current.resume === 'function'
+          ) {
+            introAudioCtxRef.current.resume().catch(() => {});
+          }
+        }
+      } catch (err) {
+        // Ignore AudioContext init errors
+      }
+    }
+
     pauseBgmForIntro();
     setUseFallbackStoryVideo(false);
     setIsIntroZoomExpanded(false);
@@ -465,7 +570,7 @@ const ActivityScreen = ({
     async (result) => {
       if (step !== STEPS.PLAY) return;
 
-      playSound('success', settings?.soundOn !== false);
+      playSound('celebration', settings?.soundOn !== false);
       setCelebrationData(result);
       setCameraFeedback((prev) => ({
         ...prev,
@@ -540,6 +645,7 @@ const ActivityScreen = ({
         }
       }
       setShowConfetti(true);
+      playSound('success', settings?.soundOn !== false);
       setStep(STEPS.SESSION_END);
     } else {
       setRound((prev) => prev + 1);
@@ -589,6 +695,7 @@ const ActivityScreen = ({
   // Early exit to Map — cleans up audio/camera and does NOT mark level completed
   const handleExitToMap = () => {
     playSound('click', settings?.soundOn !== false);
+    stopCelebrationSound();
     stopIntroVideoElement();
     setIsIntroVideoOpen(false);
     resumeBgmAfterIntro();
@@ -1185,7 +1292,10 @@ const ActivityScreen = ({
                 playsInline
                 muted={settings?.soundOn === false}
                 controls={false}
-                onPlay={pauseBgmForIntro}
+                onPlay={(e) => {
+                  pauseBgmForIntro();
+                  ensureIntroAudioBoost(e.currentTarget);
+                }}
                 onEnded={handleIntroVideoEnded}
                 onError={handleVideoFileMissing}
               />

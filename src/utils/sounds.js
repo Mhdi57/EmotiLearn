@@ -1,7 +1,49 @@
 /**
  * sounds.js
- * Utility for playing UI sound effects
+ * Utility for playing UI and celebration sound effects
  */
+
+export const CELEBRATION_YAY_SRC = `${process.env.PUBLIC_URL || ''}/sounds/celebration-yay.mp4`;
+
+let celebrationAudio = null;
+
+function getCelebrationAudio() {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') {
+    return null;
+  }
+  if (!celebrationAudio) {
+    try {
+      const audio = new Audio(CELEBRATION_YAY_SRC);
+      audio.preload = 'auto';
+      audio.volume = 0.9;
+      celebrationAudio = audio;
+    } catch (err) {
+      return null;
+    }
+  }
+  return celebrationAudio;
+}
+
+export const preloadCelebrationSound = () => {
+  const audio = getCelebrationAudio();
+  if (audio && typeof audio.load === 'function') {
+    try {
+      audio.load();
+    } catch (err) {
+      // Ignore preload errors in restricted/test environments
+    }
+  }
+};
+
+export const stopCelebrationSound = () => {
+  if (!celebrationAudio) return;
+  try {
+    celebrationAudio.pause();
+    celebrationAudio.currentTime = 0;
+  } catch (err) {
+    // Ignore pause/seek errors in restricted/test environments
+  }
+};
 
 // Simple synthesizer to generate sounds without needing external files
 const playTone = (frequency, type, duration, volume = 0.1) => {
@@ -12,7 +54,7 @@ const playTone = (frequency, type, duration, volume = 0.1) => {
 
     oscillator.type = type;
     oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
-    
+
     gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
     gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
 
@@ -24,6 +66,13 @@ const playTone = (frequency, type, duration, volume = 0.1) => {
   } catch (e) {
     console.warn("AudioContext not supported or blocked");
   }
+};
+
+const playSynthesizedCelebrationFallback = () => {
+  playTone(523.25, 'sine', 0.2, 0.1); // C5
+  setTimeout(() => playTone(659.25, 'sine', 0.2, 0.1), 90); // E5
+  setTimeout(() => playTone(783.99, 'sine', 0.25, 0.1), 180); // G5
+  setTimeout(() => playTone(1046.5, 'sine', 0.55, 0.12), 270); // C6
 };
 
 export const playSound = (soundName, isSoundOn) => {
@@ -51,13 +100,28 @@ export const playSound = (soundName, isSoundOn) => {
       // Very soft tick
       playTone(1000, 'sine', 0.05, 0.01);
       break;
-    case 'celebration':
-      // Long happy sequence
-      playTone(440, 'square', 0.2, 0.05); // A4
-      setTimeout(() => playTone(554.37, 'square', 0.2, 0.05), 150); // C#5
-      setTimeout(() => playTone(659.25, 'square', 0.2, 0.05), 300); // E5
-      setTimeout(() => playTone(880, 'square', 0.6, 0.05), 450); // A5
+    case 'celebration': {
+      // Joyful kid-friendly "Yaaay!" cheer + glockenspiel sparkles & applause
+      const audio = getCelebrationAudio();
+      if (audio) {
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.volume = 0.9;
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              playSynthesizedCelebrationFallback();
+            });
+          }
+          break;
+        } catch (err) {
+          // Fall through to synthesized celebration chime
+        }
+      }
+      playSynthesizedCelebrationFallback();
       break;
+    }
     case 'countdown_tick':
       // Mid-pitched beep
       playTone(440, 'sine', 0.2, 0.1); // A4

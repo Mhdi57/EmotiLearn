@@ -13,7 +13,7 @@
 
 export const BGM_SRC = `${process.env.PUBLIC_URL || ''}/sounds/piko-bgm.mp3`;
 export const BGM_ELEMENT_ID = 'piko-global-bgm-audio';
-// Easily adjustable moderate background music volume (0.0 to 1.0)
+// Easily adjustable gentle, well-balanced background music volume (0.0 to 1.0)
 export const DEFAULT_BGM_VOLUME = 0.18;
 
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
@@ -461,6 +461,13 @@ function createGlobalManager() {
   const instance = new BackgroundMusicManager();
 
   if (typeof window !== 'undefined') {
+    if (window[WINDOW_AUDIO_KEY]) {
+      try {
+        window[WINDOW_AUDIO_KEY].volume = DEFAULT_BGM_VOLUME;
+      } catch (err) {
+        // Ignore volume sync errors
+      }
+    }
     window[WINDOW_CLEANUP_KEY] = () => {
       instance.detachUnlockListeners();
     };
