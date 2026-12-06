@@ -36,8 +36,8 @@ export const STEPS = {
 
 export const ROUNDS_PER_SESSION = 1;
 const INTRO_VIDEO_AUDIO_GAIN_BY_LEVEL = {
-  1: 10.0, // +20 dB boost for quieter Level 1 story video
-  2: 7.0, // +17 dB boost for Level 2 story video
+  1: 1.0, // Audio track normalized (+26 dB) directly inside level1-story.mp4 for iPad & Desktop
+  2: 1.0, // Audio track normalized (+21.5 dB) directly inside level2-story.mp4 for iPad & Desktop
 };
 
 export const LEVEL_SCENE_CONFIG = {
