@@ -14,7 +14,7 @@
 export const BGM_SRC = `${process.env.PUBLIC_URL || ''}/sounds/piko-bgm.mp3`;
 export const BGM_ELEMENT_ID = 'piko-global-bgm-audio';
 // Easily adjustable gentle, well-balanced background music volume (0.0 to 1.0)
-export const DEFAULT_BGM_VOLUME = 0.1;
+export const DEFAULT_BGM_VOLUME = 0.12;
 
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
 const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';

@@ -88,22 +88,25 @@ export function preloadFaceModels() {
   ])
     .then(async () => {
       modelsReady = true;
-      // Warm up WebGL shader compilation on a tiny offscreen canvas so the first camera frame never stutters
+      // Warm up BOTH TinyFaceDetector (exact inputSize: 224 used by CameraView) AND faceExpressionNet WebGL shaders
+      // ahead of time so the very first camera frame after 3-2-1 has ZERO shader-compile lag!
       if (typeof document !== 'undefined') {
         try {
           const warmCanvas = document.createElement('canvas');
-          warmCanvas.width = 64;
-          warmCanvas.height = 64;
+          warmCanvas.width = 224;
+          warmCanvas.height = 224;
           const ctx = warmCanvas.getContext('2d');
           if (ctx) {
-            ctx.fillStyle = '#000';
-            ctx.fillRect(0, 0, 64, 64);
-            await faceapi
-              .detectSingleFace(
-                warmCanvas,
-                new faceapi.TinyFaceDetectorOptions({ inputSize: 128, scoreThreshold: 0.5 })
-              )
-              .withFaceExpressions();
+            ctx.fillStyle = '#888';
+            ctx.fillRect(0, 0, 224, 224);
+            await faceapi.detectSingleFace(
+              warmCanvas,
+              new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.2 })
+            );
+            // Directly invoke faceExpressionNet so its WebGL shaders compile even with no face on the canvas!
+            if (typeof faceapi.nets.faceExpressionNet.predict === 'function') {
+              await faceapi.nets.faceExpressionNet.predict(warmCanvas);
+            }
           }
         } catch (err) {
           // Ignore warm-up errors in headless environments

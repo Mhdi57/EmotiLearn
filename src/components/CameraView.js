@@ -48,7 +48,7 @@ const CameraView = ({
   const successTriggeredRef = useRef(false);
   const activeDetectionRef = useRef(activeDetection);
   const isDetectingRef = useRef(false);
-  const detectionEnabledAtRef = useRef(0);
+  const liveWarmupDoneRef = useRef(false);
   const lastReportedStatusRef = useRef('');
 
   useEffect(() => {
@@ -77,14 +77,58 @@ const CameraView = ({
     setFeedbackStatus('prompt');
   }, [targetEmotion]);
 
-  // Sync prop to ref for zero-latency access in the detection loop
+  // Sync prop to ref for zero-latency access in the detection loop (starts immediately at 0ms when countdown ends!)
   useEffect(() => {
     activeDetectionRef.current = activeDetection;
-    if (activeDetection) {
-      // Short 250ms settle window after countdown finishes
-      detectionEnabledAtRef.current = Date.now() + 250;
-    }
   }, [activeDetection]);
+
+  // Silently warm up BOTH models on the live webcam video texture DURING the 3-2-1 countdown
+  // so the exact millisecond countdown ends, detection runs hot with ZERO lag!
+  useEffect(() => {
+    if (
+      activeDetection ||
+      !cameraReady ||
+      !modelsLoaded ||
+      cameraError ||
+      liveWarmupDoneRef.current ||
+      !videoRef.current
+    ) {
+      return;
+    }
+    if (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test') {
+      return;
+    }
+
+    let cancelled = false;
+    const warmOnLiveVideo = async () => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2 || isDetectingRef.current) return;
+      liveWarmupDoneRef.current = true;
+      isDetectingRef.current = true;
+      try {
+        const res = await faceapi
+          .detectSingleFace(
+            video,
+            new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.2 })
+          )
+          .withFaceExpressions();
+        if (!res && !cancelled && typeof faceapi.nets.faceExpressionNet.predict === 'function') {
+          await faceapi.nets.faceExpressionNet.predict(video);
+        }
+      } catch (err) {
+        // Ignore warmup errors
+      } finally {
+        isDetectingRef.current = false;
+      }
+    };
+
+    // Run once ~450ms into the 3-2-1 countdown (plenty of time before 3.4s countdown ends!)
+    const t = setTimeout(warmOnLiveVideo, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [activeDetection, cameraReady, modelsLoaded, cameraError]);
 
   // Notify parent ONLY when feedbackStatus or cameraError changes (prevents re-rendering ActivityScreen on every frame!)
   useEffect(() => {
@@ -271,7 +315,7 @@ const CameraView = ({
     setRetryCount((prev) => prev + 1);
   };
 
-  // Real-time face detection loop (strictly non-overlapping & paused during countdown so countdown never stutters!)
+  // Real-time face detection loop (strictly non-overlapping & starts immediately at 0ms when countdown finishes!)
   const runDetection = useCallback(async () => {
     if (
       !videoRef.current ||
@@ -280,7 +324,6 @@ const CameraView = ({
       cameraError ||
       !activeDetectionRef.current ||
       isDetectingRef.current ||
-      Date.now() < detectionEnabledAtRef.current ||
       successTriggeredRef.current ||
       !isMountedRef.current
     ) {
@@ -288,6 +331,7 @@ const CameraView = ({
     }
 
     const video = videoRef.current;
+    if (video.readyState < 2) return;
     isDetectingRef.current = true;
 
     try {
@@ -305,7 +349,7 @@ const CameraView = ({
         onReady();
       }
 
-      const REQUIRED_FRAMES = 6;
+      const REQUIRED_FRAMES = 8;
 
       if (!detection) {
         if (activeDetectionRef.current) {
@@ -351,20 +395,29 @@ const CameraView = ({
         }
       });
 
-      // Strict genuine match:
-      // - If targetEmotion is 'neutral', require 'neutral' to be the #1 dominant expression (>= 0.45)
-      // - Otherwise, require targetEmotion to be the #1 strongest non-neutral expression on the face
+      // Strict genuine match (calibrated so 'sad' fills just as smoothly as 'happy' without false triggers on neutral/smile):
+      // - 'neutral': requires neutral as #1 dominant (>= 0.45)
+      // - 'sad': face-api often splits sad expressions across sad + angry/fearful when eyebrows furrow,
+      //   so accept genuine sad when happy is absent (< 0.12) and either sad is top non-neutral (>= 0.09) or sad >= 0.11
+      // - other emotions: require targetEmotion to be the #1 strongest non-neutral expression
       const minRequiredScore =
         targetEmotion === 'neutral'
           ? 0.45
           : targetEmotion === 'happy' || targetEmotion === 'surprised'
             ? 0.32
-            : 0.16;
+            : targetEmotion === 'sad'
+              ? 0.09
+              : 0.16;
 
+      const happyScore = expressions.happy || 0;
       const isTargetMatch =
         targetEmotion === 'neutral'
           ? EXPRESSION_MAP[maxExpr] === 'neutral' && targetDirectScore >= minRequiredScore
-          : topNonNeutralEmotion === targetEmotion && targetDirectScore >= minRequiredScore;
+          : targetEmotion === 'sad'
+            ? happyScore < 0.12 &&
+              ((topNonNeutralEmotion === 'sad' && targetDirectScore >= minRequiredScore) ||
+                targetDirectScore >= 0.11)
+            : topNonNeutralEmotion === targetEmotion && targetDirectScore >= minRequiredScore;
 
       const mappedEmotion = isTargetMatch
         ? targetEmotion
@@ -403,7 +456,9 @@ const CameraView = ({
         }
       } else {
         // Not matching the target expression -> bar NEVER increases and decays back down
-        matchCountRef.current = Math.max(0, matchCountRef.current - 0.6);
+        // Use a gentler decay on subtle 'sad' expressions so micro-flickers while frowning don't wipe progress
+        const decayStep = targetEmotion === 'sad' && happyScore < 0.15 ? 0.3 : 0.8;
+        matchCountRef.current = Math.max(0, matchCountRef.current - decayStep);
         const nextProgress = Math.max(0, (matchCountRef.current / REQUIRED_FRAMES) * 100);
         setMatchProgress(nextProgress);
         mismatchStreakRef.current += 1;
@@ -421,7 +476,7 @@ const CameraView = ({
     }
   }, [cameraReady, modelsLoaded, cameraError, targetEmotion, onEmotionDetected, onSuccess, onReady]);
 
-  // Smooth non-overlapping timeout loop (waits 140ms AFTER each inference completes so UI animations run at 60fps!)
+  // Zero-latency detection loop: fires IMMEDIATELY on 0ms when countdown ends, then every 75ms!
   useEffect(() => {
     if (!cameraReady || !modelsLoaded || cameraError || !activeDetection) return;
     let cancelled = false;
@@ -431,11 +486,12 @@ const CameraView = ({
       if (cancelled) return;
       await runDetection();
       if (!cancelled) {
-        timerId = setTimeout(tick, 140);
+        timerId = setTimeout(tick, 75);
       }
     };
 
-    timerId = setTimeout(tick, 140);
+    // Start immediately without waiting an extra interval after 3-2-1 finishes
+    tick();
 
     return () => {
       cancelled = true;
