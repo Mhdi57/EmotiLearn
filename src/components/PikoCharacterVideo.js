@@ -23,7 +23,9 @@ const PikoCharacterVideo = ({
 }) => {
   const canvasRef = useRef(null);
   const videoRef = useRef(null);
+  const webpImgRef = useRef(null);
   const playerRef = useRef(null);
+  const prevSourceKeyRef = useRef(`${videoSrc || ''}|${webpSrc || ''}`);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [webpFailed, setWebpFailed] = useState(false);
@@ -34,12 +36,25 @@ const PikoCharacterVideo = ({
   const isMovSource =
     !useAnimatedWebp && typeof videoSrc === 'string' && /\.mov(\?.*)?$/i.test(videoSrc);
 
-  // Reset ready/error state whenever the video source changes
+  // Only reset ready/error state when the actual source changes (never wipe cached initial mount!)
   useEffect(() => {
-    setIsVideoReady(false);
-    setHasError(false);
-    setWebpFailed(false);
+    const nextKey = `${videoSrc || ''}|${webpSrc || ''}`;
+    if (prevSourceKeyRef.current !== nextKey) {
+      prevSourceKeyRef.current = nextKey;
+      setIsVideoReady(false);
+      setHasError(false);
+      setWebpFailed(false);
+    }
   }, [videoSrc, webpSrc]);
+
+  // If animated WebP is already cached in browser memory, reveal it immediately (Safari/Chrome skip onLoad on cached imgs)
+  useEffect(() => {
+    if (!useAnimatedWebp || !isActive) return;
+    const img = webpImgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setIsVideoReady(true);
+    }
+  }, [useAnimatedWebp, isActive, webpSrc]);
 
   // QuickTime RLE (.mov) canvas player lifecycle (only used as fallback if animated WebP is unavailable)
   useEffect(() => {
@@ -126,6 +141,8 @@ const PikoCharacterVideo = ({
       {/* Hardware-accelerated Animated WebP character loop (instant on iPad Safari & Desktop, full alpha!) */}
       {useAnimatedWebp && isActive && (
         <img
+          ref={webpImgRef}
+          key={webpSrc}
           src={webpSrc}
           alt={fallbackAlt}
           data-testid={testId}
