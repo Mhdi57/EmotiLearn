@@ -52,12 +52,28 @@ app.use('/api', apiRoutes);
 
 // Serve static assets if in production
 if (process.env.NODE_ENV === 'production') {
-  // Set static folder
-  app.use(express.static(path.join(__dirname, '../build')));
+  const buildDir = path.join(__dirname, '../build');
+
+  // Ensure iPad/Safari/mobile browsers NEVER serve a stale cached index.html or updated media files,
+  // while hashed /static/* bundles stay fast and cacheable.
+  app.use(
+    express.static(buildDir, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        } else if (filePath.includes(`${path.sep}static${path.sep}`)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        }
+      },
+    })
+  );
 
   // Catch-all route to serve React app for any unhandled routes
   app.use((req, res) => {
-    res.sendFile(path.resolve(__dirname, '../build', 'index.html'));
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.sendFile(path.resolve(buildDir, 'index.html'));
   });
 }
 

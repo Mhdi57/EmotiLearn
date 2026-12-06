@@ -49,6 +49,11 @@ class BackgroundMusicManager {
     this.handleAudioCanPlay = this.handleAudioCanPlay.bind(this);
   }
 
+  isWebAudioRunning(audioEl) {
+    const chain = audioEl && audioEl.__pikoBgmWebAudio;
+    return !chain || !chain.ctx || chain.ctx.state === 'running';
+  }
+
   handleAudioPlaying() {
     if (!this.shouldBePlaying()) {
       this.pausePreservingPosition();
@@ -56,7 +61,9 @@ class BackgroundMusicManager {
     }
     this.isPlayingConfirmed = true;
     this.isPlayPending = false;
-    this.detachUnlockListeners();
+    if (this.isWebAudioRunning(this.audio)) {
+      this.detachUnlockListeners();
+    }
   }
 
   handleAudioPause() {
@@ -330,7 +337,11 @@ class BackgroundMusicManager {
     this.applyVolume(audio);
 
     // Already genuinely playing — do nothing (prevents duplicate playback or unnecessary restarts)
-    if (!audio.paused && (this.isPlayingConfirmed || audio.currentTime > 0)) {
+    if (
+      !audio.paused &&
+      (this.isPlayingConfirmed || audio.currentTime > 0) &&
+      this.isWebAudioRunning(audio)
+    ) {
       this.detachUnlockListeners();
       return;
     }
@@ -363,7 +374,9 @@ class BackgroundMusicManager {
             audio.muted = false;
             this.applyVolume(audio);
             this.isPlayingConfirmed = true;
-            this.detachUnlockListeners();
+            if (this.isWebAudioRunning(audio)) {
+              this.detachUnlockListeners();
+            }
           },
           () => {
             if (requestId === this.playRequestId) {
