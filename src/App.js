@@ -207,7 +207,7 @@ function App() {
         ref={(el) => {
           bgmAudioRef.current = el;
           if (el) {
-            el.volume = backgroundMusic.getVolume();
+            backgroundMusic.applyVolume(el);
           }
         }}
         src={BGM_SRC}

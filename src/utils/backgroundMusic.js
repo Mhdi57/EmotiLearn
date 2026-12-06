@@ -13,8 +13,10 @@
 
 export const BGM_SRC = `${process.env.PUBLIC_URL || ''}/sounds/piko-bgm.mp3`;
 export const BGM_ELEMENT_ID = 'piko-global-bgm-audio';
-// Easily adjustable gentle, well-balanced background music volume (0.0 to 1.0)
-export const DEFAULT_BGM_VOLUME = 0.12;
+// Unified balanced background music volume (0.0 to 1.0)
+export const DEFAULT_BGM_VOLUME = 0.1;
+// Compensates for Chrome DynamicsCompressorNode's built-in ~+12 dB internal makeup gain
+const BGM_COMPRESSOR_MAKEUP = 0.28;
 
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
 const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';
@@ -100,6 +102,80 @@ class BackgroundMusicManager {
   }
 
   /**
+   * Routes the single <audio> element through a gentle Web Audio DynamicsCompressor + GainNode
+   * so loud sections (0:00-0:28) and quieter sections (after intro videos) of piko-bgm.mp3
+   * play at ONE unified, balanced loudness across the entire game.
+   */
+  ensureLevelerChain(audioEl) {
+    if (
+      !audioEl ||
+      typeof window === 'undefined' ||
+      (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test')
+    ) {
+      return null;
+    }
+
+    const existing = audioEl.__pikoBgmWebAudio;
+    if (existing && existing.ctx && existing.ctx.state !== 'closed') {
+      if (existing.ctx.state === 'suspended' && typeof existing.ctx.resume === 'function') {
+        existing.ctx.resume().catch(() => {});
+      }
+      return existing;
+    }
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaElementSource(audioEl);
+
+      // Gentle auto-leveler compressor flattens the 7+ dB gap between loud intro & mellow middle of piko-bgm.mp3
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-24, ctx.currentTime);
+      compressor.knee.setValueAtTime(18, ctx.currentTime);
+      compressor.ratio.setValueAtTime(5, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.015, ctx.currentTime);
+      compressor.release.setValueAtTime(0.25, ctx.currentTime);
+
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = this.isSoundEnabled ? this.volume * BGM_COMPRESSOR_MAKEUP : 0;
+
+      source.connect(compressor);
+      compressor.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      // Feed full signal into the compressor; final output loudness is strictly controlled by gainNode
+      audioEl.volume = 1;
+
+      const chain = { ctx, source, compressor, gainNode };
+      audioEl.__pikoBgmWebAudio = chain;
+      return chain;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  applyVolume(audioEl) {
+    if (!audioEl) return;
+    const chain = audioEl.__pikoBgmWebAudio;
+    if (chain && chain.ctx && chain.ctx.state !== 'closed' && chain.gainNode) {
+      audioEl.volume = 1;
+      const targetGain = this.isSoundEnabled ? this.volume * BGM_COMPRESSOR_MAKEUP : 0;
+      chain.gainNode.gain.setValueAtTime(targetGain, chain.ctx.currentTime);
+      if (
+        this.shouldBePlaying() &&
+        chain.ctx.state === 'suspended' &&
+        typeof chain.ctx.resume === 'function'
+      ) {
+        chain.ctx.resume().catch(() => {});
+      }
+    } else {
+      audioEl.volume = this.volume;
+    }
+  }
+
+  /**
    * Bind the manager to the single <audio> element rendered in App.js.
    * Stops any previously created window audio element to guarantee zero overlap.
    */
@@ -129,8 +205,9 @@ class BackgroundMusicManager {
     this.isPlayingConfirmed = Boolean(!audioEl.paused && !audioEl.muted && audioEl.currentTime > 0);
     this.bindAudioEvents(audioEl);
     audioEl.loop = true;
-    audioEl.volume = this.volume;
     audioEl.muted = !this.isSoundEnabled;
+    this.ensureLevelerChain(audioEl);
+    this.applyVolume(audioEl);
 
     if (typeof window !== 'undefined') {
       window[WINDOW_AUDIO_KEY] = audioEl;
@@ -248,8 +325,9 @@ class BackgroundMusicManager {
     if (!audio) return;
 
     audio.loop = true;
-    audio.volume = this.volume;
     audio.muted = false;
+    this.ensureLevelerChain(audio);
+    this.applyVolume(audio);
 
     // Already genuinely playing — do nothing (prevents duplicate playback or unnecessary restarts)
     if (!audio.paused && (this.isPlayingConfirmed || audio.currentTime > 0)) {
@@ -283,7 +361,7 @@ class BackgroundMusicManager {
               return;
             }
             audio.muted = false;
-            audio.volume = this.volume;
+            this.applyVolume(audio);
             this.isPlayingConfirmed = true;
             this.detachUnlockListeners();
           },
@@ -339,6 +417,9 @@ class BackgroundMusicManager {
       try {
         // Unconditionally pause WITHOUT resetting currentTime so playback position is preserved
         audio.muted = !this.isSoundEnabled;
+        if (audio.__pikoBgmWebAudio && audio.__pikoBgmWebAudio.gainNode) {
+          audio.__pikoBgmWebAudio.gainNode.gain.value = 0;
+        }
         audio.pause();
       } catch (err) {
         // Ignore audio pause errors in restricted environments
@@ -408,7 +489,7 @@ class BackgroundMusicManager {
     this.volume = clamped;
     const audio = this.audio || this.getDomAudioElement() || this.getExistingWindowAudio();
     if (audio) {
-      audio.volume = clamped;
+      this.applyVolume(audio);
     }
   }
 
@@ -463,7 +544,7 @@ function createGlobalManager() {
   if (typeof window !== 'undefined') {
     if (window[WINDOW_AUDIO_KEY]) {
       try {
-        window[WINDOW_AUDIO_KEY].volume = DEFAULT_BGM_VOLUME;
+        instance.applyVolume(window[WINDOW_AUDIO_KEY]);
       } catch (err) {
         // Ignore volume sync errors
       }
