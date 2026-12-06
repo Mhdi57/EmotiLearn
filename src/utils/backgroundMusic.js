@@ -21,6 +21,8 @@ const BGM_COMPRESSOR_MAKEUP = 0.28;
 const WINDOW_AUDIO_KEY = '__PIKO_GLOBAL_BGM_AUDIO__';
 const WINDOW_CLEANUP_KEY = '__PIKO_GLOBAL_BGM_CLEANUP__';
 const USER_INTERACTION_EVENTS = ['pointerdown', 'mousedown', 'touchstart', 'touchend', 'click', 'keydown'];
+// On iPadOS/iOS Safari (WebKit), pointerdown/touchstart do NOT unlock <audio> and can poison touchend/click
+const APPLE_TOUCH_UNLOCK_EVENTS = ['touchend', 'click', 'keydown'];
 
 function stopStrayAudio(audioEl) {
   if (!audioEl) return;
@@ -301,7 +303,8 @@ class BackgroundMusicManager {
   attachUnlockListeners() {
     if (this.unlockListenersAttached || typeof window === 'undefined') return;
     this.unlockListenersAttached = true;
-    USER_INTERACTION_EVENTS.forEach((evt) => {
+    const events = isAppleTouchDevice() ? APPLE_TOUCH_UNLOCK_EVENTS : USER_INTERACTION_EVENTS;
+    events.forEach((evt) => {
       // Use capture: true so child handlers calling stopPropagation() (e.g. SplashScreen) never block audio unlock
       window.addEventListener(evt, this.handleFirstUserInteraction, {
         capture: true,
@@ -313,7 +316,8 @@ class BackgroundMusicManager {
   detachUnlockListeners() {
     if (!this.unlockListenersAttached || typeof window === 'undefined') return;
     this.unlockListenersAttached = false;
-    USER_INTERACTION_EVENTS.forEach((evt) => {
+    const events = isAppleTouchDevice() ? APPLE_TOUCH_UNLOCK_EVENTS : USER_INTERACTION_EVENTS;
+    events.forEach((evt) => {
       window.removeEventListener(evt, this.handleFirstUserInteraction, {
         capture: true,
       });
@@ -357,8 +361,8 @@ class BackgroundMusicManager {
     }
 
     // Avoid spamming overlapping play() calls while a request is already in flight
-    // (on a user gesture, only retry if the audio element is still paused)
-    if (this.isPlayPending && (!fromUserGesture || !audio.paused)) {
+    // On iPadOS/iOS Safari, NEVER skip a real user gesture (touchend/click) while !isPlayingConfirmed
+    if (this.isPlayPending && (!fromUserGesture || (!isAppleTouchDevice() && !audio.paused))) {
       return;
     }
 
