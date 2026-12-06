@@ -10,9 +10,9 @@ import {
 } from '../utils/preloader';
 import './SplashScreen.css';
 
-const DEFAULT_HOLD_MS = 1650;
-const REALTIME_MIN_HOLD_MS = 3000;
-const MAX_PRELOAD_WAIT_MS = 6500;
+const DEFAULT_HOLD_MS = 1500;
+const REALTIME_MIN_HOLD_MS = 2000;
+const MAX_PRELOAD_WAIT_MS = 4500;
 const DEFAULT_EXIT_MS = 350;
 const REDUCED_MOTION_EXIT_MS = 150;
 const DOT_CYCLE_MS = 450;
@@ -128,15 +128,11 @@ function SplashScreen({
       tryExit();
     }, MAX_PRELOAD_WAIT_MS);
 
+    // Preload only what the upcoming screen needs so iPad/mobile never chokes RAM or bandwidth on first open
     const tasks =
       preloadTarget === 'map'
         ? [preloadWorldMapAssets(), preloadGameplayAssets(1)]
-        : [
-            preloadWelcomeAssets(),
-            preloadWorldMapAssets(),
-            preloadFaceModels(),
-            preloadGameplayAssets(1),
-          ];
+        : [preloadWelcomeAssets(), preloadFaceModels()];
 
     Promise.all(tasks)
       .catch(() => {})

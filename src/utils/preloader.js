@@ -122,7 +122,17 @@ export function preloadFaceModels() {
   return modelsLoadPromise;
 }
 
-// Pin decoded Image & Video elements in memory so Chrome never evicts their bitmaps
+function isAppleTouchDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
+// Pin decoded Image & Video elements in memory on desktop so Chrome never evicts their bitmaps
+// (On iPad/iOS, avoid pinning all bitmaps permanently in RAM to stay well under Safari's tab memory cap)
 const decodedImageCache = new Map();
 const preloadedVideoCache = new Map();
 
@@ -137,14 +147,17 @@ export function preloadImage(src) {
   if (decodedImageCache.has(src)) {
     return Promise.resolve(decodedImageCache.get(src));
   }
+  const appleTouch = isAppleTouchDevice();
   return new Promise((resolve) => {
     const img = new Image();
     const finish = () => {
-      decodedImageCache.set(src, img);
+      if (!appleTouch) {
+        decodedImageCache.set(src, img);
+      }
       resolve(img);
     };
     img.onload = () => {
-      if (typeof img.decode === 'function') {
+      if (!appleTouch && typeof img.decode === 'function') {
         img.decode().then(finish).catch(finish);
       } else {
         finish();
@@ -159,6 +172,7 @@ export function preloadVideoPreview(src) {
   if (
     !src ||
     typeof document === 'undefined' ||
+    isAppleTouchDevice() ||
     (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test')
   ) {
     return Promise.resolve();
@@ -266,6 +280,7 @@ export function preloadGameplayAssets(level = 1) {
     preloadImage(meter75Art),
     preloadImage(meter100Art),
     preloadImage(gameplayBackBtnArt),
+    preloadImage(isLevel2 ? '/videos/piko-sad.webp' : '/videos/piko-happy.webp'),
     preloadVideoPreview(isLevel2 ? '/videos/level2-story.mp4' : '/videos/level1-story.mp4'),
   ]);
 }

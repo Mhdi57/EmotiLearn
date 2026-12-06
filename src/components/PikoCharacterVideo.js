@@ -14,6 +14,7 @@ import { QtrleMovPlayer } from '../utils/qtrlePlayer';
  */
 const PikoCharacterVideo = ({
   videoSrc,
+  webpSrc,
   fallbackSrc,
   fallbackAlt,
   isActive = true,
@@ -25,18 +26,22 @@ const PikoCharacterVideo = ({
   const playerRef = useRef(null);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const [webpFailed, setWebpFailed] = useState(false);
 
   const isTestEnv =
     typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test';
-  const isMovSource = typeof videoSrc === 'string' && /\.mov(\?.*)?$/i.test(videoSrc);
+  const useAnimatedWebp = Boolean(webpSrc && !webpFailed && !isTestEnv);
+  const isMovSource =
+    !useAnimatedWebp && typeof videoSrc === 'string' && /\.mov(\?.*)?$/i.test(videoSrc);
 
   // Reset ready/error state whenever the video source changes
   useEffect(() => {
     setIsVideoReady(false);
     setHasError(false);
-  }, [videoSrc]);
+    setWebpFailed(false);
+  }, [videoSrc, webpSrc]);
 
-  // QuickTime RLE (.mov) canvas player lifecycle
+  // QuickTime RLE (.mov) canvas player lifecycle (only used as fallback if animated WebP is unavailable)
   useEffect(() => {
     if (!isMovSource || !videoSrc || !isActive || isTestEnv) {
       if (playerRef.current) {
@@ -118,8 +123,27 @@ const PikoCharacterVideo = ({
         draggable={false}
       />
 
-      {/* Character video layer */}
-      {videoSrc && !hasError && !isTestEnv && isMovSource && (
+      {/* Hardware-accelerated Animated WebP character loop (instant on iPad Safari & Desktop, full alpha!) */}
+      {useAnimatedWebp && isActive && (
+        <img
+          src={webpSrc}
+          alt={fallbackAlt}
+          data-testid={testId}
+          data-video-src={videoSrc || webpSrc}
+          className={`piko-character-video ${className}${
+            isVideoReady ? ' piko-character-video--ready' : ''
+          }`}
+          draggable={false}
+          onLoad={() => setIsVideoReady(true)}
+          onError={() => {
+            setWebpFailed(true);
+            setIsVideoReady(false);
+          }}
+        />
+      )}
+
+      {/* Character video layer (fallback if animated WebP unavailable) */}
+      {!useAnimatedWebp && videoSrc && !hasError && !isTestEnv && isMovSource && (
         <canvas
           ref={canvasRef}
           aria-label={fallbackAlt}
@@ -132,7 +156,7 @@ const PikoCharacterVideo = ({
         />
       )}
 
-      {videoSrc && !hasError && !isTestEnv && !isMovSource && (
+      {!useAnimatedWebp && videoSrc && !hasError && !isTestEnv && !isMovSource && (
         <video
           ref={videoRef}
           src={videoSrc}

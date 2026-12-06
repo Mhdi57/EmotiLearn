@@ -52,6 +52,7 @@ export const LEVEL_SCENE_CONFIG = {
     storyAssetId: '#34',
     videoSrc: '/videos/level1-story.mp4',
     characterVideoSrc: '/videos/piko-happy.mov',
+    characterWebpSrc: '/videos/piko-happy.webp',
     storyQuestion: 'What happened to the blocks?',
     storyTitle: 'Level 1: The Playroom Block Tower',
     storyPrompt:
@@ -70,6 +71,7 @@ export const LEVEL_SCENE_CONFIG = {
     storyAssetId: '#1',
     videoSrc: '/videos/level2-story.mp4',
     characterVideoSrc: '/videos/piko-sad.mov',
+    characterWebpSrc: '/videos/piko-sad.webp',
     storyQuestion: 'What happened to the blocks?',
     storyTitle: 'Level 2: The Kite in the Garden Tree',
     storyPrompt:
@@ -78,6 +80,15 @@ export const LEVEL_SCENE_CONFIG = {
     environmentTheme: 'garden',
   },
 };
+
+function isAppleTouchDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
 
 const ActivityScreen = ({
   childName,
@@ -160,8 +171,16 @@ const ActivityScreen = ({
     if (
       !videoEl ||
       typeof window === 'undefined' ||
+      isAppleTouchDevice() ||
       (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test')
     ) {
+      if (videoEl) {
+        try {
+          videoEl.volume = 1;
+        } catch (err) {
+          // Ignore volume errors
+        }
+      }
       return;
     }
     try {
@@ -995,6 +1014,10 @@ const ActivityScreen = ({
                         // Ignore seek errors
                       }
                     }
+                    if (isAppleTouchDevice()) {
+                      previewVideoReadyRef.current = true;
+                      reportSceneReadyIfDone();
+                    }
                   }}
                   onLoadedData={(e) => {
                     if (e.currentTarget.currentTime >= 0.15 || e.currentTarget.readyState >= 2) {
@@ -1135,6 +1158,7 @@ const ActivityScreen = ({
               >
                 <PikoCharacterVideo
                   videoSrc={sceneConfig.characterVideoSrc}
+                  webpSrc={sceneConfig.characterWebpSrc}
                   fallbackSrc={activeCharacterArtwork}
                   fallbackAlt={`${selectedCharacter.name} showing ${emotionData.label}`}
                   isActive={

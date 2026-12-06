@@ -32,6 +32,15 @@ function stopStrayAudio(audioEl) {
   }
 }
 
+function isAppleTouchDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 class BackgroundMusicManager {
   constructor() {
     this.audio = null;
@@ -117,6 +126,7 @@ class BackgroundMusicManager {
     if (
       !audioEl ||
       typeof window === 'undefined' ||
+      isAppleTouchDevice() ||
       (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'test')
     ) {
       return null;
